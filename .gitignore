@@ -1,0 +1,5 @@
+artifacts/
+.env
+.env.*
+*.zip
+import-notes/

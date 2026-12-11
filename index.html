@@ -199,7 +199,7 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;background:#fff;borde
  <div class="win app">
   <div class="tb">
    <button class="nv" id="back" aria-label="上一頁"></button><button class="nv" id="fwd" aria-label="下一頁"></button><button class="nv" id="homeb" aria-label="回首頁"></button>
-   <span class="sp"></span><span class="wb" aria-hidden="true"><span></span><span></span><span class="x" id="wx"></span></span>
+   <span class="sp"></span><button class="session-button" data-login>登入</button><button class="session-button" id="logout-button" hidden>登出</button><span class="wb" aria-hidden="true"><span></span><span></span><span class="x" id="wx"></span></span>
   </div>
   <header class="banner">
    <span class="cl a" id="cla"></span><span class="cl b" id="clb"></span><span class="cl c" id="clc"></span><span class="cl d" id="cld"></span>
@@ -213,7 +213,7 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;background:#fff;borde
   </div>
   <div class="player" id="player">
    <div class="pt" id="pth"></div>
-   <div class="pn" id="pn"></div>
+   <div class="track-info"><div class="pn" id="pn"></div><a id="youtube-song" target="_blank" rel="noopener noreferrer" hidden>在 YouTube 聆聽 ↗</a></div>
    <button class="ib" id="plike" aria-label="喜歡這首歌" aria-pressed="false"></button>
    <input type="range" id="seek" min="0" max="1000" value="0" aria-label="播放進度">
    <span class="tm" id="tm">00:00 / 00:00</span>
@@ -221,7 +221,7 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;background:#fff;borde
    <div class="vol"><button class="ib" id="mute" aria-label="靜音"></button><div class="bars" id="bars"></div></div>
   </div>
  </div>
- <p class="foot">示範內容：名字、文字與歌名都是範例，照片目前是像素示意圖。</p>
+ <p class="foot">八個位置，一起收藏這一年。</p><p class="foot" id="sync-state" role="status"></p>
 </div>
 
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-labelledby="vt">
@@ -230,40 +230,24 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;background:#fff;borde
    <p class="cap"><span id="s1"></span><span id="vcap"></span><span id="s2"></span></p><div class="strip" id="strip"></div></div></div>
 </div>
 
+<script src="friends-data.js"></script>
+<script src="sync-config.js"></script>
+<script src="diary-sync.js"></script>
 <script>
 {
 /* ================= 編輯這裡 =================
    每位朋友：name 名字、fc 資料夾顏色、look 頭像（headphones / bun / cat / glasses / cap / beanie）、eyes 眼睛（happy 笑瞇眼 / dot 圓眼）
    hair 髮色、shirt 衣服色、song 代表歌名；audio 留空會播 8-bit 主題曲，放 mp3 進 music/ 後填 'music/檔名.mp3'
-   moments：[日期, 一句話, 示意圖樣式, 照片路徑]。放照片進 photos/ 後補上第四欄，例如 'photos/aki-01.jpg'
+   moments：[日期, 一句話, 示意圖樣式, 照片路徑]。放照片進 photos/ 後補上第四欄，例如 'photos/member/01.jpg'
    cover：播放列縮圖用第幾張（從 0 開始）
    示意圖樣式：dusk sea night city rain cake bloom snow fire road cat */
-const F=[
- {id:'aki',name:'Aki',fc:'#f8e07c',look:'headphones',eyes:'happy',hair:'#5a3a2c',shirt:'#f6a5c0',song:'Blue Hour',audio:'',cover:2,
-  tune:{bpm:96,w:'triangle',m:'A4 - C5 E5 - D5 C5 - B4 - G4 - A4 - - - F4 - A4 C5 - B4 A4 - G4 - B4 D5 E5 - - -',b:'A2 F2 C3 G2 A2 F2 E2 E2'},
-  moments:[['01.14','新年第一天上班就遲到，被同事笑了一整天。','city'],['02.09','一個人去看了期待很久的演唱會，哭到妝都花了。','fire'],['03.21','和大家去海邊看夕陽，風很大，但很開心。','dusk'],['04.18','在路邊撿到一隻小貓，後來牠變成我們家的老大。','cat'],['06.07','午後下起大雨，我們還是去吃了想吃的麵。','rain'],['08.30','第一次自己搬家，紙箱比想像中多三倍。','road'],['10.28','今年的生日，有你們在，超幸福！♡','cake'],['12.06','冬天的第一杯熱可可。','snow']]},
- {id:'yuna',name:'Yuna',fc:'#f7aac8',look:'bun',eyes:'happy',hair:'#b5603e',shirt:'#fff1a8',song:'Peach Soda',audio:'',cover:3,
-  tune:{bpm:144,w:'square',m:'C5 E5 G5 E5 A5 G5 E5 C5 D5 F5 A5 F5 G5 - - - E5 G5 C6 G5 A5 F5 D5 F5 G5 E5 C5 E5 D5 - C5 -',b:'C3 A2 F2 G2 C3 A2 G2 C3'},
-  moments:[['02.14','和閨蜜去吃了一整天的甜點，回家直接睡死。','cake'],['04.05','陽明山的海芋季，下雨也很美。','bloom'],['05.23','終於考到機車駕照！','road'],['07.19','第一次去沖繩，海藍到不真實。','sea'],['09.12','在咖啡廳打工的最後一天，店長偷偷哭了。','city'],['11.30','大家一起過的提早聖誕節。','fire']]},
- {id:'momo',name:'Momo',fc:'#cfbaf3',look:'cat',eyes:'happy',hair:'#f4b066',shirt:'#fff6ea',song:'Night Bus',audio:'',cover:0,
-  tune:{bpm:88,w:'sine',m:'E5 - B4 - G#4 - B4 C#5 - B4 - G#4 E4 - - - F#4 - A4 - C#5 - B4 A4 - G#4 - E4 F#4 - - -',b:'E2 C#3 A2 B2 E2 C#3 F#2 B2'},
-  moments:[['01.01','跨年夜搭末班公車回家，車窗外都是煙火。','fire'],['02.27','開始學畫畫，畫的第一隻貓是我自己。','cat'],['03.15','宿舍頂樓的星星。','night'],['05.05','社團成發，緊張到手一直抖。','city'],['06.21','夏至，一整天都在外面晃。','road'],['07.30','雨天窩在家看完一整部影集。','rain'],['09.01','開學，新的教室和新的人。','bloom'],['10.31','萬聖節扮成一隻貓（很合理）。','cat'],['12.10','期末熬夜，凌晨四點的天空。','night']]},
- {id:'lin',name:'Lin',fc:'#a6e4ca',look:'glasses',eyes:'dot',hair:'#2b2b3d',shirt:'#9fc0f2',song:'First Light',audio:'',cover:1,
-  tune:{bpm:112,w:'triangle',m:'D5 - E5 F#5 A5 - F#5 E5 D5 - B4 - A4 - - - G4 - B4 D5 E5 - D5 B4 A4 - D5 - E5 - F#5 -',b:'D3 B2 G2 A2 D3 B2 G2 A2'},
-  moments:[['01.20','第一次自己去日本，迷路了三次。','city'],['04.11','早起爬山，等到的日出。','dusk'],['06.30','論文口試通過了！','cake'],['08.15','帶爸媽去花蓮，他們笑得像小孩。','sea'],['11.08','換了新眼鏡，世界變清楚了。','road']]},
- {id:'sora',name:'Sora',fc:'#a9c8f5',look:'cap',eyes:'happy',hair:'#f0b23e',shirt:'#ffffff',song:'Afterglow',audio:'',cover:3,
-  tune:{bpm:152,w:'square',m:'G4 B4 D5 G5 F#5 D5 B4 D5 E5 C5 A4 C5 D5 - - - G5 F#5 E5 D5 C5 B4 A4 B4 C5 D5 E5 F#5 G5 - D5 -',b:'G2 G2 C3 D3 E2 C3 D3 G2'},
-  moments:[['01.08','球隊冬訓第一天，腳快斷了。','road'],['02.20','和弟弟一起組了第一台電腦。','city'],['03.30','春天的第一場比賽，贏了！','fire'],['04.25','潛水看到海龜，在水裡尖叫。','sea'],['05.31','畢業典禮，帽子丟太高找不到。','bloom'],['06.18','第一份工作的第一天。','city'],['07.07','一個人看流星雨（不是邊緣，是浪漫）。','night'],['08.24','颱風天在家烤鬆餅。','rain'],['10.10','連假去露營，帳篷搭了兩小時。','road'],['12.24','平安夜，大家交換禮物。','cake']]},
- {id:'rei',name:'Rei',fc:'#f9c4a2',look:'beanie',eyes:'dot',hair:'#3a2a2a',shirt:'#c7b6f0',song:'Snow Day',audio:'',cover:4,
-  tune:{bpm:120,w:'triangle',m:'B5 - G5 - E5 - G5 B5 A5 - F#5 - D5 - - - G5 - E5 - C5 - E5 G5 F#5 - D5 - B4 - - -',b:'E3 C3 D3 B2 C3 A2 B2 B2'},
-  moments:[['01.25','去北海道看雪，雪比人還高。','snow'],['03.08','開始每天寫手帳，今天是第一頁。','bloom'],['05.17','養的第一盆多肉活過一個月了。','bloom'],['07.02','夏天的煙火大會。','fire'],['09.22','一個人看海，想了很多事。','dusk'],['11.14','剪了短髮，大家都說很適合。','city'],['12.15','年末的第一場雪。','snow']]}
-];
-const SEED={aki:[['Yuna','那天的麵真的好好吃，明年再去！']],yuna:[['Aki','沖繩的照片美到可以當桌布']],momo:[['Rei','貓扮貓，滿分']],lin:[['Sora','口試通過恭喜！請吃飯']],sora:[['Lin','帽子後來找到了嗎']],rei:[['Momo','短髮超適合！']]};
+const F=window.DIARY_FRIENDS;
+const SEED={};
 /* ================= 以下不用改 ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
-const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const store={get(k,d){try{const v=JSON.parse(localStorage.getItem('friends-2026-real:'+k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem('friends-2026-real:'+k,JSON.stringify(v))}catch(e){}}};
 const mix=(h,t,a)=>{const p=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),A=p(h),B=p(t);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*a).toString(16).padStart(2,'0')).join('')};
 const K='#4b4680',INK='#3b2f4a';
 F.forEach(f=>{f.fl=mix(f.fc,'#ffffff',.45);f.fd=mix(f.fc,'#4b4680',.18)});
@@ -306,6 +290,7 @@ function ico(n,c='ico'){const a=I[n];let r='';a.forEach((row,y)=>[...row].forEac
 
 /* Illustrated avatars use a shared outline and individual accessories. */
 function ava(f){
+ if(f.pending)return '<svg class="portrait" viewBox="0 0 96 90" aria-hidden="true"><path d="M18 65q-15-1-13-15 2-13 17-13 1-18 22-19 23 0 26 21 17-3 20 12 2 15-15 15z" fill="#fffaf0" stroke="#796787" stroke-width="2"/><path d="M40 44v6m16-6v6m-13 6q5 5 10 0" stroke="#796787" stroke-width="2" fill="none"/></svg>';
  const cat=f.look==='cat', h=f.hair, outline='#403153';
  const eyes=f.eyes==='happy'?'<path d="M29 49q5-8 10 0m18 0q5-8 10 0" fill="none"/>':'<g fill="#403153"><ellipse cx="34" cy="47" rx="3" ry="5"/><ellipse cx="62" cy="47" rx="3" ry="5"/><path d="M33 44h1m27 0h1" stroke="white"/></g>';
  let accessory='';
@@ -335,7 +320,7 @@ function scene(f,k,i){const R=rnd(i*97+f.id.charCodeAt(0)*13+k.length),p=[],px=(
  if(k==='road'){px(0,14,W,16,'#8fcf8a');for(let y=14;y<30;y++){const w=Math.max(2,(y-12)*2);px(24-w/2,y,w,1,'#6a6c82')}for(let y=16;y<30;y+=4)px(23,y,2,2,'#fff');px(38,4,5,5,'#ffd166');px(6,8,8,3,'#fff');px(8,7,4,1,'#fff')}
  if(k==='cat'){px(0,22,W,8,'#f0dcc8');px(17,13,14,10,'#f4b066');px(17,13,6,10,'#fff6ea');px(18,10,2,3,'#fff6ea');px(28,10,2,3,'#f4b066');px(20,16,1,2,'#2a2236');px(27,16,1,2,'#2a2236');px(23,19,2,1,'#c4506e');px(31,18,6,2,'#f4b066');px(36,15,2,3,'#f4b066')}
  return `<svg viewBox="0 0 ${W} 30" preserveAspectRatio="xMidYMid slice" role="img" aria-label="示意圖">${p.join('')}</svg>`}
-const pic=(f,i)=>{const m=f.moments[i];return m[3]?`<img src="${esc(m[3])}" alt="${esc(m[1])}" loading="lazy">`:scene(f,m[2],i)};
+const pic=(f,i)=>{const m=f.moments[i],privateUrl=window.DiarySync.photoUrl(f.photoPaths?.[i]);if(privateUrl)return `<img src="${esc(privateUrl)}" alt="${esc(m?.[1]||f.name+'的第 '+(i+1)+' 張回憶照片')}" loading="lazy">`;if(!m)return '<span class="empty-cover" aria-hidden="true">☁</span>';if(!m[3]&&!m[2])return '<span class="photo-pending">☁<small>照片載入中</small></span>';return m[3]?`<img src="${esc(m[3])}" alt="${esc(m[1])}" loading="lazy">`:scene(f,m[2],i)};
 
 /* ---- banner art ---- */
 const CF='#f1eefd',cloud=(w,h)=>spr(w,h,(S,E,R)=>{E(w*.25,h*.7,w*.22,h*.32,CF);E(w*.5,h*.52,w*.22,h*.46,CF);E(w*.76,h*.7,w*.2,h*.3,CF);R(Math.round(w*.08),Math.round(h*.78),Math.round(w*.84),h,CF)},'#b9b3e6');
@@ -363,43 +348,43 @@ function folder(f){return `<span class="f"><svg class="folder-art" viewBox="0 0 
 
 /* ---- views ---- */
 const RAIL=[['home','首頁','home'],['calendar','2026 年表','cal'],['photos','全部照片','img'],['guestbook','留言板','chat'],['setup','設定與說明','gear']];
-let view='',tab='diary',pendingTab=null;
+const sync=window.DiarySync;let syncReady=!sync.enabled,sharedComments=[],revisions={};let activeFriend=sync.session?.friend_id||null;let view='',tab='diary',pendingTab=null;
 const fBy=id=>F.findIndex(f=>f.id===id);
 const likes=new Set(store.get('likes',[]));
 const total=F.reduce((a,f)=>a+f.moments.length,0);
 function rail(){$('#rail').innerHTML=RAIL.map(([id,l,ic])=>`<button data-nav="${id}" aria-label="${l}" title="${l}" ${view===id?'aria-current="page"':''}>${ico(ic)}</button>`).join('')}
-function vHome(){return `<div class="hd"><h2>${ico('book')}打開一個資料夾</h2><span class="pill">${ico('pic')}${total} photos</span></div>
+function vHome(){return `<div class="hd"><h2>${ico('book')}打開一個資料夾</h2><span class="pill">${ico('pic')}${total} 則回憶</span></div>
  <div class="folders">${F.map(f=>`<button class="fd" data-nav="${f.id}" style="--fc:${f.fc};--fl:${f.fl}" aria-label="${esc(f.name)} 的日誌">${folder(f)}
- <span class="meta"><span>${ico('pic','')}${pad(f.moments.length)} photos</span><span><span class="mu">${ico('note','')}</span>${esc(f.song)}</span></span></button>`).join('')}</div>`}
+ <span class="meta">${f.attendance==='remote'?'<span class="remote-badge">遠端同在</span>':''}<span>${ico('pic','')}${pad(f.moments.length)} 則回憶</span><span><span class="mu">${ico('note','')}</span>${esc(f.song||'年度歌曲待補')}</span></span></button>`).join('')}</div>`}
 function vFriend(f){const n=f.moments.length,lk=k=>likes.has(k);
  const body=tab==='album'?`<div class="album">${f.moments.map((m,i)=>`<button class="ph" data-open="${f.id}:${i}"><span>${pic(f,i)}</span><small><span>${esc(m[0])}</span>${lk(f.id+'-'+i)?'<span style="color:var(--pink)">♥</span>':''}</small></button>`).join('')}</div>`
  :tab==='gb'?gbHtml(f)
- :f.moments.map((m,i)=>`<div class="ent"><span class="dt">${esc(m[0])}</span><button class="th" data-open="${f.id}:${i}" aria-label="放大照片：${esc(m[1])}">${pic(f,i)}</button><div class="tx"><p>${esc(m[1])}</p><button class="lk" data-like="${f.id}-${i}" aria-pressed="${lk(f.id+'-'+i)}" aria-label="喜歡">${ico(lk(f.id+'-'+i)?'heart':'heartO','')}</button></div></div>`).join('');
+ :f.moments.map((m,i)=>`<div class="ent"><span class="dt">${esc(m[0]||'日期待填')}</span><button class="th" data-open="${f.id}:${i}" aria-label="放大照片：${esc(m[1])}">${pic(f,i)}</button><div class="tx"><p>${esc(m[1])||'<span class="blank-copy">留一句話給這個回憶……</span>'}</p>${activeFriend===f.id?`<button class="edit-moment" data-edit="${i}">填寫</button>`:''}<button class="lk" data-like="${f.id}-${i}" aria-pressed="${lk(f.id+'-'+i)}" aria-label="喜歡">${ico(lk(f.id+'-'+i)?'heart':'heartO','')}</button></div></div>`).join('');
  const TB=[['diary','日誌','book'],['album','相簿','pic'],['gb','留言板','chat']];
- return `<div class="jr" style="--fc:${f.fc};--fl:${f.fl}"><div class="card"><div class="pol"><span class="tape"></span><div class="bg">${ava(f)}</div><div class="nmw">${ico('spark','')}<b>${esc(f.name)}</b>${ico('spark','')}</div></div>
+ return `<div class="identity-bar"><span>${activeFriend===f.id?'☁ 正在填寫自己的日誌':'登入後，填寫自己的年度回憶'}</span><button class="btn alt" data-login>${activeFriend?'切換身分':'登入日誌'}</button></div><div class="jr" style="--fc:${f.fc};--fl:${f.fl}"><div class="card"><div class="pol"><span class="tape"></span><div class="bg">${ava(f)}</div><div class="nmw">${ico('spark','')}<b>${esc(f.name)}</b>${ico('spark','')}</div></div>
  <div class="tabs" role="tablist">${TB.map(([id,l,ic])=>`<button role="tab" data-tab="${id}" aria-selected="${tab===id}">${ico(ic,'')}${l}</button>`).join('')}</div>
- <p class="who">${ico('note','')}今年的歌：${esc(f.song)}</p>
+ <p class="who">${ico('note','')}今年的歌：${esc(f.song||'年度歌曲待補')}</p>
  <span class="daisy">${daisy}</span></div>
  <section class="panel" id="panel"><div class="hd"><h2>${ico('book')}${esc(f.name)} 的年度${tab==='album'?'相簿':tab==='gb'?'留言板':'日誌'}</h2><span class="pill">${ico('pic')}${pad(n)} / ${pad(n)}</span></div>
- <div class="scroll">${body}</div></section></div>`}
+ <div class="scroll">${(n||tab==='gb'?body:'')||`<div class="empty-state"><span aria-hidden="true">☁</span><p>這一頁，為你留著。</p><small>照片和故事之後慢慢補上。</small></div>`}</div></section></div>`}
 const daisy=spr(40,18,(S,E,R)=>{R(9,9,1,9,'#5fae62');R(26,10,1,8,'#5fae62');E(13,15,3,1.6,'#7cc67a');E(23,15.5,3,1.5,'#7cc67a');R(0,17,40,1,'#7cc67a');
  [[9,7,5],[26,9,4.4],[35,12,3.2]].forEach(([x,y,r])=>{E(x,y,r,r,'#fff');E(x,y,r*.4,r*.4,'#ffc94d')});R(35,13,1,5,'#5fae62')},K);
-function gbList(f){return (SEED[f.id]||[]).map(x=>({n:x[0],m:x[1],t:''})).concat(store.get('gb-'+f.id,[]))}
+function gbList(f){if(sync.enabled)return sharedComments.filter(c=>c.friend_id===f.id).map(c=>({n:c.nickname,m:c.message,t:new Date(c.created_at).toLocaleDateString('zh-TW',{timeZone:'Asia/Taipei'})}));return (SEED[f.id]||[]).map(x=>({n:x[0],m:x[1],t:''})).concat(store.get('gb-'+f.id,[]))}
 function gbHtml(f){return `<div class="gb"><ul>${gbList(f).map(x=>`<li><span class="n">${esc(x.n)}</span>${x.t?`<time>${esc(x.t)}</time>`:''}<div>${esc(x.m)}</div></li>`).join('')}</ul>
- <form id="gbf"><input type="text" id="gbn" maxlength="12" placeholder="暱稱" required aria-label="暱稱" value="${esc(store.get('nick',''))}"><input type="text" id="gbm" maxlength="140" placeholder="留句話給 ${esc(f.name)}" required aria-label="留言"><button class="btn">送出</button></form>
- <p class="note">留言只存在你自己的瀏覽器裡，其他人看不到。</p></div>`}
-function vCal(){const by=Array.from({length:12},()=>[]);F.forEach(f=>f.moments.forEach((m,i)=>by[+m[0].slice(0,2)-1].push([m[0],f,i])));
- return `<div class="hd"><h2>${ico('cal')}2026 年表</h2><span class="pill">一月到十二月，大家的同一年</span></div><div class="months">${by.map((l,mi)=>`<div class="mo"><h3>${pad(mi+1)} 月</h3>${l.length?l.sort((a,b)=>a[0]<b[0]?-1:1).map(([d,f,i])=>`<button data-open="${f.id}:${i}"><span>${ava(f)}</span><span><b style="font-weight:400;color:var(--head)">${esc(d)} ${esc(f.name)}</b>　${esc(f.moments[i][1])}</span></button>`).join(''):'<p class="q">這個月大家都很安靜。</p>'}</div>`).join('')}</div>`}
-function vPhotos(){return `<div class="hd"><h2>${ico('img')}全部照片</h2><span class="pill">${ico('pic')}${total} photos</span></div><div class="album">${F.map(f=>f.moments.map((m,i)=>`<button class="ph" data-open="${f.id}:${i}"><span>${pic(f,i)}</span><small><span>${esc(f.name)}</span><span>${esc(m[0])}</span></small></button>`).join('')).join('')}</div>`}
+ <form id="gbf"><input type="text" id="gbn" maxlength="12" placeholder="暱稱" required aria-label="暱稱" value="${esc(F.find(f=>f.id===activeFriend)?.loginName||'')}" readonly><input type="text" id="gbm" maxlength="140" placeholder="留句話給 ${esc(f.name)}" required aria-label="留言"><button class="btn">送出</button></form>
+ <p class="note">${sync.enabled?'留言會保存到共用日誌，朋友們都看得到。':'共用資料庫尚未連接，目前留言只存在此瀏覽器。'}</p></div>`}
+function vCal(){const by=Array.from({length:12},()=>[]);F.forEach(f=>f.moments.forEach((m,i)=>/^\d{2}\.\d{2}$/.test(m[0])&&by[+m[0].slice(0,2)-1]?.push([m[0],f,i])));
+ return `<div class="hd"><h2>${ico('cal')}2026 年表</h2><span class="pill">一月到十二月，大家的同一年</span></div><div class="months">${by.map((l,mi)=>`<div class="mo"><h3>${pad(mi+1)} 月</h3>${l.length?l.sort((a,b)=>a[0]<b[0]?-1:1).map(([d,f,i])=>`<button data-open="${f.id}:${i}"><span>${ava(f)}</span><span><b style="font-weight:400;color:var(--head)">${esc(d)} ${esc(f.name)}</b>　${esc(f.moments[i][1])}</span></button>`).join(''):'<p class="q">這個月的回憶，等你補上。</p>'}</div>`).join('')}</div>`}
+function vPhotos(){return `<div class="hd"><h2>${ico('img')}全部照片</h2><span class="pill">${ico('pic')}${total} 則回憶</span></div><div class="album">${F.map(f=>f.moments.map((m,i)=>`<button class="ph" data-open="${f.id}:${i}"><span>${pic(f,i)}</span><small><span>${esc(f.name)}</span><span>${esc(m[0])}</span></small></button>`).join('')).join('')}</div>`}
 function vGb(){return `<div class="hd"><h2>${ico('chat')}留言板</h2><span class="pill">每個人的最新一則</span></div><div class="gb ow"><ul>${F.map(f=>{const l=gbList(f),x=l[l.length-1];return `<li style="--fl:${f.fl}"><span class="fa">${ava(f)}</span><div><span class="nm" style="font-size:17px">${esc(f.name)}</span>　<span class="note">${l.length} 則</span><div>${x?`<span class="n">${esc(x.n)}</span>：${esc(x.m)}`:'還沒有人留言'}</div></div><button class="btn alt" data-nav="${f.id}" data-settab="gb">去留言</button></li>`}).join('')}</ul></div>`}
 function vSetup(){return `<div class="hd"><h2>${ico('gear')}設定與說明</h2></div><div class="opt">
  <label><input type="checkbox" id="auto" ${store.get('auto',true)?'checked':''}> 一首播完，自動換下一位朋友的歌</label>
- <div><h2 style="font-size:20px">怎麼換成你們的內容</h2><ol><li>打開 <code>index.html</code>，找到最上面「編輯這裡」的 <code>const F=[...]</code>。</li><li>改名字、資料夾顏色、頭像造型、歌名和每一則日誌文字。</li><li>把照片放進 <code>photos/</code>，在每則日誌補上第四欄，例如 <code>'photos/aki-01.jpg'</code>。</li><li>想播真正的歌：把 mp3 放進 <code>music/</code>，填進 <code>audio</code>。沒填就播 8-bit 主題曲。</li></ol></div>
- <p class="note">喜歡的愛心、留言和音量只存在你自己的瀏覽器裡。</p></div>`}
+ <div><h2 style="font-size:20px">怎麼換成你們的內容</h2><ol><li>打開 <code>friends-data.js</code> 編輯朋友資料。</li><li>改名字、資料夾顏色、頭像造型、歌名和每一則日誌文字。</li><li>把照片放進 <code>photos/</code>，在每則日誌補上第四欄，例如 <code>'photos/member/01.jpg'</code>。</li><li>想播真正的歌：把 mp3 放進 <code>music/</code>，填進 <code>audio</code>。歌曲未提供時，播放按鈕會暫停使用。</li></ol></div>
+ <p class="note">愛心和音量保存在此瀏覽器；日誌和留言的共用狀態顯示在頁面下方。</p></div>`}
 /* binder rings follow the height of whatever they are clipped to */
 let ringEl=null;const ringRO=new ResizeObserver(()=>{if(!ringEl)return;const r=ringEl.querySelector('.rings'),n=Math.min(9,Math.max(4,Math.floor((ringEl.clientHeight-30)/70)));if(r&&r.children.length!==n)r.innerHTML='<span></span>'.repeat(n)});
 function rings(el){if(ringEl)ringRO.unobserve(ringEl);ringEl=el;const d=document.createElement('div');d.className='rings';d.setAttribute('aria-hidden','true');el.appendChild(d);ringRO.observe(el)}
-function render(){const i=fBy(view),v=$('#view');v.innerHTML=i>=0?vFriend(F[i]):view==='calendar'?vCal():view==='photos'?vPhotos():view==='guestbook'?vGb():view==='setup'?vSetup():vHome();
+function render(){const i=fBy(view),v=$('#view');$('#logout-button').hidden=!sync.session;document.querySelector('.session-button[data-login]').textContent=sync.session?(F.find(f=>f.id===activeFriend)?.loginName||'已登入'):'登入';if(!sync.session&&view!=='home'&&view!=='setup'){v.classList.remove('jv');document.querySelector('.app').classList.remove('journal-open');v.innerHTML='<div class="empty-state"><span>☁</span><p>這裡是我們的共同回憶。</p><button class="btn" data-login>登入後開啟日誌</button></div>';rings(v);rail();return}v.innerHTML=i>=0?vFriend(F[i]):view==='calendar'?vCal():view==='photos'?vPhotos():view==='guestbook'?vGb():view==='setup'?vSetup():vHome();
  v.classList.toggle('jv',i>=0);document.querySelector('.app').classList.toggle('journal-open',i>=0);rings(i>=0?$('#panel'):v);rail()}
 function route(){const h=location.hash.slice(1),nv=(fBy(h)>=0||RAIL.some(r=>r[0]===h))?h:'home';
  if(pendingTab){tab=pendingTab;pendingTab=null}else if(nv!==view)tab='diary';
@@ -408,8 +393,8 @@ const go=v=>{if(location.hash==='#'+v)route();else location.hash=v};
 
 /* ---- viewer ---- */
 let vf=0,vi=0;
-function vOpen(fi,i){vf=fi;const f=F[fi],n=f.moments.length;vi=(i+n)%n;const m=f.moments[vi];
- $('#vimg').innerHTML=pic(f,vi);$('#vt').textContent=`${f.name} / ${f.song}　${pad(vi+1)}.jpg`;$('#vc').textContent=`${pad(vi+1)} / ${pad(n)}`;$('#vcap').textContent=m[1];
+function vOpen(fi,i){if(!sync.session||!F[fi]?.moments.length)return;vf=fi;const f=F[fi],n=f.moments.length;vi=(i+n)%n;const m=f.moments[vi];
+ $('#vimg').innerHTML=pic(f,vi);$('#vt').textContent=`${f.name} / ${f.song}　${pad(vi+1)}.jpg`;$('#vc').textContent=`${pad(vi+1)} / ${pad(n)}`;$('#vcap').textContent=m[1]||'這個回憶，等你寫下一句話。';
  const s=$('#strip');s.innerHTML=f.moments.map((_,j)=>`<button data-vi="${j}" aria-label="第 ${j+1} 張" aria-current="${j===vi}">${pic(f,j)}</button>`).join('');
  const lb=$('#lb');if(!lb.classList.contains('open')){lb.classList.add('open');$('#vx').focus()}
  const b=s.children[vi];s.scrollLeft=b.offsetLeft-s.clientWidth/2+b.offsetWidth/2}
@@ -420,12 +405,12 @@ $('#vp').innerHTML=ico('chev','');$('#vn').innerHTML=ico('chevR','');$('#s1').in
 let ac=null,master=null,playing=false,timer=null,step=0,track=0,el=null,dragging=false,vol=store.get('vol',4),muted=false;
 const NOTE={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11};
 const hz=n=>{const m=n.match(/^([A-G][#b]?)(\d)$/);return 440*2**((NOTE[m[1]]+(+m[2]+1)*12-69)/12)};
-const TU=()=>{const t=F[track].tune,mel=t.m.split(' '),sd=60/t.bpm/2,rep=Math.max(1,Math.round(150/(mel.length*sd)));return{mel,bass:t.b.split(' '),sd,total:mel.length*rep}};
+const TU=()=>{const t=F[track].tune;if(!t)return {mel:[],bass:[],sd:0,total:0};const mel=t.m.split(' '),sd=60/t.bpm/2,rep=Math.max(1,Math.round(150/(mel.length*sd)));return{mel,bass:t.b.split(' '),sd,total:mel.length*rep}};
 const fmt=s=>`${pad(Math.floor(s/60))}:${pad(Math.floor(s%60))}`;
 const gainVal=()=>muted?0:vol/5;
 function blip(fq,d,type,v){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.value=fq;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(master);o.start(t);o.stop(t+d+.02)}
 function setGain(){if(master)master.gain.value=gainVal()*.6;if(el)el.volume=gainVal()}
-function ui(){const f=F[track];$('#pn').textContent=`${f.name} / ${f.song}`;$('#pth').innerHTML=pic(f,f.cover||0);
+function ui(){const f=F[track];$('#pn').textContent=`${f.name} / ${f.song||'年度歌曲待補'}`;const yt=document.querySelector('#youtube-song');if(yt){yt.hidden=!f.youtube;yt.href=f.youtube||'#';}const hasAudio=!!(f.audio||f.tune);$('#pplay').disabled=!hasAudio;$('#seek').disabled=!hasAudio;$('#plike').disabled=!f.song;$('#pth').innerHTML=sync.session?pic(f,f.cover||0):'<span class="empty-cover">☁</span>';
  $('#pprev').innerHTML=ico('prev');$('#pnext').innerHTML=ico('next');
  const sl=store.get('songlikes',[]).includes(f.id);$('#plike').innerHTML=ico(sl?'heart':'heartO');$('#plike').setAttribute('aria-pressed',sl);
  $('#pplay').innerHTML=ico(playing?'pause':'play');$('#pplay').setAttribute('aria-label',playing?'暫停':'播放');
@@ -436,13 +421,32 @@ function prog(){let cur=0,tot=0;if(el){cur=el.currentTime||0;tot=el.duration||0}
 function stop(){clearInterval(timer);timer=null;if(el)el.pause()}
 function load(i){stop();el=null;track=(i+F.length)%F.length;step=0;const f=F[track];if(f.audio){el=new Audio(f.audio);el.onended=ended;el.onloadedmetadata=prog}ui()}
 function ended(){if(store.get('auto',true)){load(track+1);start()}else{playing=false;stop();step=0;if(el)el.currentTime=0;ui()}}
-function start(){playing=true;stop();
+function start(){if(!F[track].audio&&!F[track].tune)return;playing=true;stop();
  if(el){setGain();el.play().catch(()=>{});timer=setInterval(prog,300);ui();return}
  try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.connect(ac.destination)}ac.resume()}catch(e){playing=false;ui();return}
  setGain();const t=TU(),f=F[track];
  timer=setInterval(()=>{if(step>=t.total)return ended();const n=t.mel[step%t.mel.length];if(n!=='-')blip(hz(n),t.sd*1.7,f.tune.w,.13);
   if(step%4===0)blip(hz(t.bass[Math.floor(step/4)%t.bass.length]),t.sd*3.6,'triangle',.22);step++;prog()},t.sd*1000);ui()}
 function toggle(){if(playing){playing=false;stop();ui()}else start()}
+
+/* PIN validation happens only on the server. */
+function openIdentity(){
+ const dialog=document.createElement('dialog');dialog.className='identity-dialog';
+ dialog.innerHTML='<form><h2>打開我們的年度日誌</h2><label>名字<input name="friendName" type="text" aria-label="你的名字" required autocomplete="username"></label><label>四位數通行碼<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" required autocomplete="current-password"></label><p class="identity-error" role="alert"></p><small>登入後可以看朋友的回憶，並填寫自己的日誌。</small><div class="dialog-actions"><button type="button" class="btn alt" data-cancel>取消</button><button class="btn">進入日誌</button></div></form>';
+ document.body.appendChild(dialog);dialog.showModal();dialog.querySelector('input').focus();
+ dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();dialog.onclose=()=>dialog.remove();
+ dialog.querySelector('form').onsubmit=async e=>{e.preventDefault();const name=dialog.querySelector('[name=friendName]').value.trim(),pin=dialog.querySelector('[name=pin]').value,friend=F.find(f=>f.name===name||f.loginName.toLowerCase()===name.toLowerCase());const button=dialog.querySelector('button.btn:not(.alt)');button.disabled=true;try{if(sync.session)await sync.logout();const session=await sync.login(friend?.loginName||name,pin);activeFriend=session.friend_id;syncReady=false;dialog.close();await refreshShared();go(activeFriend)}catch(error){if(!sync.session){activeFriend=null;syncReady=false}dialog.querySelector('.identity-error').textContent=error.message;button.disabled=false;render()}};
+}
+async function logout(){try{await sync.logout();clearPrivateView();go('home')}catch(error){$('#sync-state').textContent=error.message}}
+function clearPrivateView(){activeFriend=null;syncReady=false;sharedComments=[];revisions={};F.splice(0,F.length,...JSON.parse(JSON.stringify(window.DIARY_EMPTY_FRIENDS)));vClose();$('#vimg').innerHTML='';$('#strip').innerHTML='';$('#vcap').textContent='';render();ui();$('#sync-state').textContent='請登入，開啟大家的回憶。'}
+window.addEventListener('diary-session-expired',clearPrivateView);
+function editMoment(i){const f=F[fBy(view)];if(!f||activeFriend!==f.id||!f.moments[i])return;
+ if(sync.enabled&&!syncReady){document.querySelector('#sync-state').textContent='共用日誌尚未載入完成，請重新整理後再填寫。';return}const m=f.moments[i],baseRevision=revisions[f.id+':'+i]||0,dialog=document.createElement('dialog');dialog.className='identity-dialog';
+ dialog.innerHTML=`<form><h2>第 ${i+1} 個回憶</h2><label>日期（可以留空）<input name="date" type="text" placeholder="MM.DD" value="${esc(m[0])}" pattern="(0[1-9]|1[0-2])\\.(0[1-9]|[12][0-9]|3[01])"></label><label>想留下的話<textarea name="caption" rows="5" maxlength="1000">${esc(m[1])}</textarea></label><small>${sync.enabled?'儲存後，朋友們就能看到。':'共用資料庫尚未連接，目前僅儲存本機草稿。'}</small><p class="save-error" role="alert"></p><div class="dialog-actions"><button type="button" class="btn alt" data-cancel>取消</button><button class="btn">${sync.enabled?'儲存並分享':'儲存草稿'}</button></div></form>`;
+ document.body.appendChild(dialog);dialog.showModal();dialog.querySelector('textarea').focus();dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();dialog.onclose=()=>dialog.remove();dialog.querySelector('form').onsubmit=async e=>{e.preventDefault();const date=dialog.querySelector('[name=date]').value.trim(),caption=dialog.querySelector('textarea').value,button=dialog.querySelector('button.btn:not(.alt)');button.disabled=true;dialog.querySelector('.save-error').textContent='';try{if(sync.enabled){const saved=await sync.save(f.id,i,f.loginName,date,caption,baseRevision);revisions[f.id+':'+i]=saved.revision}else{const drafts=f.moments.map((m,j)=>({date:j===i?date:m[0],caption:j===i?caption:m[1]}));localStorage.setItem('friends-2026-real:draft-'+f.id,JSON.stringify(drafts))}m[0]=date;m[1]=caption;dialog.close();render()}catch(error){dialog.querySelector('.save-error').textContent=error.message;button.disabled=false}};
+}
+if(!sync.enabled)F.forEach(f=>{const drafts=store.get('draft-'+f.id,[]);drafts.forEach((d,i)=>{if(f.moments[i]){f.moments[i][0]=typeof d.date==='string'?d.date:'';f.moments[i][1]=typeof d.caption==='string'?d.caption:''}})});
+document.addEventListener('click',e=>{if(e.target.closest('#logout-button'))return logout();if(e.target.closest('[data-login]'))openIdentity();const edit=e.target.closest('[data-edit]');if(edit)editMoment(+edit.dataset.edit)});
 
 /* ---- events ---- */
 document.addEventListener('click',e=>{const t=e.target.closest('[data-nav],[data-tab],[data-open],[data-like],[data-vi],[data-vol]');if(!t)return;
@@ -453,12 +457,11 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-nav],[data
  if(t.dataset.tab){tab=t.dataset.tab;render();const b=$(`[data-tab="${tab}"]`);if(b)b.focus();return}
  if(t.dataset.settab)pendingTab=t.dataset.settab;
  go(t.dataset.nav);const a=$('.app').getBoundingClientRect();if(a.top<0)$('.app').scrollIntoView({behavior:'smooth'})});
-document.addEventListener('submit',e=>{if(e.target.id!=='gbf')return;e.preventDefault();const f=F[fBy(view)],n=$('#gbn').value.trim(),m=$('#gbm').value.trim();if(!f||!n||!m)return;
- const d=new Date(),a=store.get('gb-'+f.id,[]);a.push({n,m,t:`${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`});store.set('gb-'+f.id,a);store.set('nick',n);render();const i=$('#gbm');if(i)i.focus()});
+document.addEventListener('submit',async e=>{if(e.target.id!=='gbf')return;e.preventDefault();const f=F[fBy(view)],n=$('#gbn').value.trim(),m=$('#gbm').value.trim();if(!f||!n||!m)return;const form=e.target,button=form.querySelector('button');button.disabled=true;let error=form.querySelector('[role=alert]');if(!error){error=document.createElement('p');error.setAttribute('role','alert');form.appendChild(error)}error.textContent='';try{if(sync.enabled){if(!syncReady)throw new Error('共用留言尚未載入，請稍後再試。');const id=form.dataset.requestId||(form.dataset.requestId=crypto.randomUUID());const saved=await sync.comment(f.id,n,m,id);if(!sharedComments.some(c=>c.id===saved.id))sharedComments.push(saved)}else{const d=new Date(),a=store.get('gb-'+f.id,[]);a.push({n,m,t:`${d.getMonth()+1}/${d.getDate()}`});localStorage.setItem('friends-2026-real:gb-'+f.id,JSON.stringify(a))}store.set('nick',n);render();$('#gbm')?.focus()}catch(e){error.textContent=e.message;button.disabled=false}});
 document.addEventListener('change',e=>{if(e.target.id==='auto')store.set('auto',e.target.checked)});
 $('#back').onclick=()=>history.back();$('#fwd').onclick=()=>history.forward();$('#homeb').onclick=()=>go('home');
 $('#pplay').onclick=toggle;$('#pprev').onclick=()=>{const p=playing;load(track-1);if(p)start()};$('#pnext').onclick=()=>{const p=playing;load(track+1);if(p)start()};
-$('#plike').onclick=()=>{const a=store.get('songlikes',[]),id=F[track].id,i=a.indexOf(id);i<0?a.push(id):a.splice(i,1);store.set('songlikes',a);ui()};
+$('#plike').onclick=()=>{if(!F[track].song)return;const a=store.get('songlikes',[]),id=F[track].id,i=a.indexOf(id);i<0?a.push(id):a.splice(i,1);store.set('songlikes',a);ui()};
 $('#mute').onclick=()=>{muted=!muted;setGain();ui()};
 const seek=$('#seek');seek.oninput=()=>{dragging=true;seek.style.setProperty('--p',seek.value/10+'%')};
 seek.onchange=()=>{dragging=false;const r=seek.value/1000;if(el){if(el.duration)el.currentTime=r*el.duration}else step=Math.floor(r*TU().total);prog()};
@@ -466,7 +469,18 @@ $('#vx').onclick=vClose;$('#vp').onclick=()=>vOpen(vf,vi-1);$('#vn').onclick=()=
 $('#lb').onclick=e=>{if(e.target.id==='lb')vClose()};
 document.addEventListener('keydown',e=>{if(!$('#lb').classList.contains('open'))return;if(e.key==='Escape')vClose();if(e.key==='ArrowLeft')vOpen(vf,vi-1);if(e.key==='ArrowRight')vOpen(vf,vi+1)});
 window.addEventListener('hashchange',route);
-load(0);route();
+async function refreshShared(){
+ const status=$('#sync-state');if(!sync.enabled){status.textContent='共用日誌尚未連接';return}
+ if(!sync.session){status.textContent='請登入，開啟大家的回憶。';return}
+ if(document.querySelector('dialog[open]')||document.activeElement?.closest('form'))return;
+ const token=sync.session.token;
+ try{const snapshot=await sync.snapshot();
+ if(sync.session?.token!==token||document.querySelector('dialog[open]')||document.activeElement?.closest('form'))return;
+ if(snapshot.friends)F.splice(0,F.length,...snapshot.friends);snapshot.entries.forEach(entry=>{const friend=F.find(f=>f.id===entry.friend_id),moment=friend?.moments[entry.moment_index];if(moment){moment[0]=entry.date_label;moment[1]=entry.caption;revisions[entry.friend_id+':'+entry.moment_index]=entry.revision}});sharedComments=snapshot.comments;activeFriend=snapshot.friend_id;syncReady=true;route();ui();status.textContent='私人共用日誌已連線 · 每 15 秒更新';
+ }catch(e){status.textContent=e.message}
+}
+load(0);route();refreshShared();if(sync.enabled){setInterval(()=>{if(!document.hidden)refreshShared()},15000);window.addEventListener('focus',refreshShared);}
+
 }
 </script>
 </body>
