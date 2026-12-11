@@ -213,7 +213,7 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;background:#fff;borde
   </div>
   <div class="player" id="player">
    <div class="pt" id="pth"></div>
-   <div class="track-info"><div class="pn" id="pn"></div><a id="youtube-song" target="_blank" rel="noopener noreferrer" hidden>在 YouTube 聆聽 ↗</a></div>
+   <div class="track-info"><div class="pn" id="pn"></div></div>
    <button class="ib" id="plike" aria-label="喜歡這首歌" aria-pressed="false"></button>
    <input type="range" id="seek" min="0" max="1000" value="0" aria-label="播放進度">
    <span class="tm" id="tm">00:00 / 00:00</span>
@@ -410,7 +410,7 @@ const fmt=s=>`${pad(Math.floor(s/60))}:${pad(Math.floor(s%60))}`;
 const gainVal=()=>muted?0:vol/5;
 function blip(fq,d,type,v){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.value=fq;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(master);o.start(t);o.stop(t+d+.02)}
 function setGain(){if(master)master.gain.value=gainVal()*.6;if(el)el.volume=gainVal()}
-function ui(){const f=F[track];$('#pn').textContent=`${f.name} / ${f.song||'年度歌曲待補'}`;const yt=document.querySelector('#youtube-song');if(yt){yt.hidden=!f.youtube;yt.href=f.youtube||'#';}const hasAudio=!!(f.audio||f.tune);$('#pplay').disabled=!hasAudio;$('#seek').disabled=!hasAudio;$('#plike').disabled=!f.song;$('#pth').innerHTML=pic(f,f.cover||0);
+function ui(){const f=F[track];$('#pn').textContent=`${f.name} / ${f.song||'年度歌曲待補'}`;const hasAudio=!!(f.audio||f.tune);$('#pplay').disabled=!hasAudio;$('#seek').disabled=!hasAudio;$('#plike').disabled=!f.song;$('#pth').innerHTML=pic(f,f.cover||0);
  $('#pprev').innerHTML=ico('prev');$('#pnext').innerHTML=ico('next');
  const sl=store.get('songlikes',[]).includes(f.id);$('#plike').innerHTML=ico(sl?'heart':'heartO');$('#plike').setAttribute('aria-pressed',sl);
  $('#pplay').innerHTML=ico(playing?'pause':'play');$('#pplay').setAttribute('aria-label',playing?'暫停':'播放');
@@ -422,7 +422,7 @@ function stop(){clearInterval(timer);timer=null;if(el)el.pause()}
 function load(i){stop();el=null;track=(i+F.length)%F.length;step=0;const f=F[track];if(f.audio){el=new Audio(f.audio);el.onended=ended;el.onloadedmetadata=prog}ui()}
 function ended(){if(store.get('auto',true)){load(track+1);start()}else{playing=false;stop();step=0;if(el)el.currentTime=0;ui()}}
 function start(){if(!F[track].audio&&!F[track].tune)return;playing=true;stop();
- if(el){setGain();el.play().catch(()=>{});timer=setInterval(prog,300);ui();return}
+ if(!el&&F[track].audio){el=new Audio(F[track].audio);el.onended=ended;el.onloadedmetadata=prog} if(el){setGain();el.play().catch(()=>{playing=false;stop();ui();$('#sync-state').textContent='歌曲暫時無法播放，請再試一次。'});timer=setInterval(prog,300);ui();return}
  try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.connect(ac.destination)}ac.resume()}catch(e){playing=false;ui();return}
  setGain();const t=TU(),f=F[track];
  timer=setInterval(()=>{if(step>=t.total)return ended();const n=t.mel[step%t.mel.length];if(n!=='-')blip(hz(n),t.sd*1.7,f.tune.w,.13);

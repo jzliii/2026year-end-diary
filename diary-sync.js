@@ -21,11 +21,11 @@
   async login(name,pin){const result=await request('diary_login',{p_name:name,p_pin:pin});if(result.error)throw new Error(result.error==='locked'?'輸入錯誤次數過多，請稍後再試（通常為 15 分鐘，多次鎖定會延長至一天）。':'名字或通行碼不正確。');remember(result);return result},
   async logout(){if(session)await request('diary_logout',{p_token:session.token});remember(null)},
   async snapshot(){const token=session?.token||'',snapshot=await request('diary_snapshot',{p_token:token});
-   if(Date.now()>photosValidUntil){const paths=(snapshot.friends||window.DIARY_FRIENDS).flatMap(f=>f.photoPaths||[]);if(paths.length){
+   if(Date.now()>photosValidUntil){const paths=(snapshot.friends||window.DIARY_FRIENDS).flatMap(f=>[...(f.photoPaths||[]),...(f.audioPath?[f.audioPath]:[])]);if(paths.length){
     const response=await fetch(config.url+'/functions/v1/diary-photos',{method:'POST',headers:{apikey:config.publicKey,'Content-Type':'application/json','x-diary-session':token},body:JSON.stringify({paths}),signal:AbortSignal.timeout(12000)});
     if(!response.ok)throw new Error('照片暫時無法載入，請稍後重新整理。');
     const links=await response.json();if((session?.token||'')===token){photoUrls=Object.fromEntries(links.filter(x=>x.url).map(x=>[x.path,x.url]));photosValidUntil=Date.now()+240000;}
-   }}return snapshot;
+   }}(snapshot.friends||[]).forEach(f=>{if(f.audioPath)f.audio=photoUrls[f.audioPath]||''});return snapshot;
   },
   photoUrl:path=>photoUrls[path]||'', 
   save:(friend,index,name,date,caption,revision)=>request('diary_save',{p_token:session?.token||'',p_friend:friend,p_index:index,p_date:date,p_caption:caption,p_revision:revision}),
