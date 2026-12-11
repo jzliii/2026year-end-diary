@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2026 友人日誌</title>
+<title>2026 北海岸日誌</title>
 <meta name="claude:search" content="像素風的年末交換日記，外觀像一台粉紫色的復古電腦視窗：六位朋友各有一個資料夾，打開就是他的年度日誌、相簿和留言板。每篇有 5 到 10 張今年的特別時刻和一首代表歌，下方的播放列會播出每個人的 8-bit 主題曲。還有年表、全部照片牆和照片檢視器。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
@@ -204,7 +204,7 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;background:#fff;borde
   <header class="banner">
    <span class="cl a" id="cla"></span><span class="cl b" id="clb"></span><span class="cl c" id="clc"></span><span class="cl d" id="cld"></span>
    <div class="l" id="decoL"></div>
-   <div class="ttl"><h1><span id="bl"></span>2026 友人日誌<span id="br"></span></h1><p class="sub">把今年想留下的事，存進這裡。</p></div>
+   <div class="ttl"><h1><span id="bl"></span>2026 北海岸日誌<span id="br"></span></h1><p class="sub">今年的五味，都會雜揉成蜂蜜🍯</p></div>
    <div class="r" id="decoR"></div>
   </header>
   <div class="body">
@@ -351,9 +351,9 @@ const RAIL=[['home','首頁','home'],['calendar','2026 年表','cal'],['photos',
 const sync=window.DiarySync;let syncReady=!sync.enabled,sharedComments=[],revisions={};let activeFriend=sync.session?.friend_id||null;let view='',tab='diary',pendingTab=null;
 const fBy=id=>F.findIndex(f=>f.id===id);
 const likes=new Set(store.get('likes',[]));
-const total=F.reduce((a,f)=>a+f.moments.length,0);
+const total=()=>F.reduce((a,f)=>a+f.moments.length,0);
 function rail(){$('#rail').innerHTML=RAIL.map(([id,l,ic])=>`<button data-nav="${id}" aria-label="${l}" title="${l}" ${view===id?'aria-current="page"':''}>${ico(ic)}</button>`).join('')}
-function vHome(){return `<div class="hd"><h2>${ico('book')}打開一個資料夾</h2><span class="pill">${ico('pic')}${total} 則回憶</span></div>
+function vHome(){return `<div class="hd"><h2>${ico('book')}打開一個資料夾</h2><span class="pill">${ico('pic')}${total()} 則回憶</span></div>
  <div class="folders">${F.map(f=>`<button class="fd" data-nav="${f.id}" style="--fc:${f.fc};--fl:${f.fl}" aria-label="${esc(f.name)} 的日誌">${folder(f)}
  <span class="meta">${f.attendance==='remote'?'<span class="remote-badge">遠端同在</span>':''}<span>${ico('pic','')}${pad(f.moments.length)} 則回憶</span><span><span class="mu">${ico('note','')}</span>${esc(f.song||'年度歌曲待補')}</span></span></button>`).join('')}</div>`}
 function vFriend(f){const n=f.moments.length,lk=k=>likes.has(k);
@@ -375,7 +375,7 @@ function gbHtml(f){return `<div class="gb"><ul>${gbList(f).map(x=>`<li><span cla
  <p class="note">${sync.enabled?'留言會保存到共用日誌，朋友們都看得到。':'共用資料庫尚未連接，目前留言只存在此瀏覽器。'}</p></div>`}
 function vCal(){const by=Array.from({length:12},()=>[]);F.forEach(f=>f.moments.forEach((m,i)=>/^\d{2}\.\d{2}$/.test(m[0])&&by[+m[0].slice(0,2)-1]?.push([m[0],f,i])));
  return `<div class="hd"><h2>${ico('cal')}2026 年表</h2><span class="pill">一月到十二月，大家的同一年</span></div><div class="months">${by.map((l,mi)=>`<div class="mo"><h3>${pad(mi+1)} 月</h3>${l.length?l.sort((a,b)=>a[0]<b[0]?-1:1).map(([d,f,i])=>`<button data-open="${f.id}:${i}"><span>${ava(f)}</span><span><b style="font-weight:400;color:var(--head)">${esc(d)} ${esc(f.name)}</b>　${esc(f.moments[i][1])}</span></button>`).join(''):'<p class="q">這個月的回憶，等你補上。</p>'}</div>`).join('')}</div>`}
-function vPhotos(){return `<div class="hd"><h2>${ico('img')}全部照片</h2><span class="pill">${ico('pic')}${total} 則回憶</span></div><div class="album">${F.map(f=>f.moments.map((m,i)=>`<button class="ph" data-open="${f.id}:${i}"><span>${pic(f,i)}</span><small><span>${esc(f.name)}</span><span>${esc(m[0])}</span></small></button>`).join('')).join('')}</div>`}
+function vPhotos(){return `<div class="hd"><h2>${ico('img')}全部照片</h2><span class="pill">${ico('pic')}${total()} 則回憶</span></div><div class="album">${F.map(f=>f.moments.map((m,i)=>`<button class="ph" data-open="${f.id}:${i}"><span>${pic(f,i)}</span><small><span>${esc(f.name)}</span><span>${esc(m[0])}</span></small></button>`).join('')).join('')}</div>`}
 function vGb(){return `<div class="hd"><h2>${ico('chat')}留言板</h2><span class="pill">每個人的最新一則</span></div><div class="gb ow"><ul>${F.map(f=>{const l=gbList(f),x=l[l.length-1];return `<li style="--fl:${f.fl}"><span class="fa">${ava(f)}</span><div><span class="nm" style="font-size:17px">${esc(f.name)}</span>　<span class="note">${l.length} 則</span><div>${x?`<span class="n">${esc(x.n)}</span>：${esc(x.m)}`:'還沒有人留言'}</div></div><button class="btn alt" data-nav="${f.id}" data-settab="gb">去留言</button></li>`}).join('')}</ul></div>`}
 function vSetup(){return `<div class="hd"><h2>${ico('gear')}設定與說明</h2></div><div class="opt">
  <label><input type="checkbox" id="auto" ${store.get('auto',true)?'checked':''}> 一首播完，自動換下一位朋友的歌</label>
