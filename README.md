@@ -9,4 +9,6 @@
 3. 把照片放進 `photos/`，在每則日誌補上第四欄，例如 `'photos/aki-01.jpg'`。
 4. 想播真正的歌：把 mp3 放進 `music/`，填進 `audio`。沒填就播 8-bit 主題曲。
 
-整個網站只有一個 `index.html`，不需要安裝或建置，直接用瀏覽器打開即可。
+網站由 `index.html` 與 `diary.css` 組成，不需要安裝或建置；兩個檔案放在同一個目錄即可使用，也可直接部署到 GitHub Pages。
+
+`diary.css` 管理粉彩視窗、資料夾、活頁日誌與手機版樣式；`index.html` 的 `ava()` 與 banner art 區塊管理 SVG 插畫。照片未填時仍顯示原本的像素示意圖。

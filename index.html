@@ -192,6 +192,7 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;background:#fff;borde
 @media(max-width:460px){.player{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n l" "s s" "m v" "b b"}.pt{display:none}.pb{justify-content:center}.pb button{flex:1}}
 @media(prefers-reduced-motion:reduce){.fd .f{transition:none}}
 </style>
+<link rel="stylesheet" href="diary.css">
 </head>
 <body>
 <div class="page">
@@ -303,25 +304,18 @@ I.next=mir(I.prev);I.navR=mir(I.nav);I.chevR=mir(I.chev);
 function ico(n,c='ico'){const a=I[n];let r='';a.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch==='#')r+=`<rect x="${x}" y="${y}" width="1.03" height="1.03"/>`;else if(PAL[ch])r+=`<rect x="${x}" y="${y}" width="1.03" height="1.03" fill="${PAL[ch]}"/>`}));
  return `<svg class="${c}" viewBox="0 0 ${a[0].length} ${a.length}" fill="currentColor" aria-hidden="true">${r}</svg>`}
 
-/* ---- chibi avatars (24x24) ---- */
-function ava(f){return spr(24,24,(S,E,R)=>{const cat=f.look==='cat',skin=cat?'#fff7ec':'#fcdcc6';
- R(8,20,8,1,f.shirt);R(6,21,12,3,f.shirt);S(11,19,skin);S(12,19,skin);
- E(12,12.6,8.3,7.3,skin);
- if(cat){E(12,12.6,8.3,7.3,(x,y)=>{if(x>=14&&y<=12)S(x,y,f.hair)});for(let i=0;i<5;i++)for(let j=0;j<=i;j++){S(4+j,2+i,'#fff7ec');S(19-j,2+i,f.hair)}S(5,5,'#f7a1b8');S(5,6,'#f7a1b8');S(18,5,'#f7a1b8');S(18,6,'#f7a1b8');
-  [[2,15],[3,15],[20,15],[21,15],[2,17],[3,16],[20,16],[21,17]].forEach(([x,y])=>S(x,y,'#a39bc4'));S(11,15,'#f07a9a');S(12,15,'#f07a9a');S(10,16,INK);S(11,17,INK);S(12,17,INK);S(13,16,INK)}
- else{const hl={bun:16,beanie:15,headphones:15,glasses:13,cap:12}[f.look]||13;
-  E(12,11.4,9.5,9.1,(x,y)=>{if(y<=8||(y===9&&x%3!==1)||((x<=4||x>=19)&&y<=hl))S(x,y,f.hair)});
-  const hi=mix(f.hair,'#ffffff',.35);S(8,4,hi);S(9,4,hi);S(7,5,hi);
-  if(f.eyes==='happy'){S(11,16,'#9c3a5a');S(12,16,'#9c3a5a');S(11,17,'#f07a9a');S(12,17,'#f07a9a')}else{S(11,16,'#c4506e');S(12,16,'#c4506e')}}
- if(f.eyes==='happy'){[[7,14],[8,13],[9,13],[10,14],[13,14],[14,13],[15,13],[16,14]].forEach(([x,y])=>S(x,y,INK))}
- else{R(8,12,2,3,INK);R(14,12,2,3,INK);S(8,12,'#fff');S(14,12,'#fff')}
- [[6,15],[7,15],[16,15],[17,15]].forEach(([x,y])=>S(x,y,'#f7a1b8'));
- if(f.look==='headphones'){E(12,11.4,10.6,10.2,(x,y)=>{if(y<=10&&((x+.5-12)/9.5)**2+((y+.5-11.4)/9.1)**2>1)S(x,y,'#a3a6d6')});R(1,11,1,6,'#a3a6d6');R(2,11,2,6,'#f6a5c0');R(22,11,1,6,'#a3a6d6');R(20,11,2,6,'#f6a5c0')}
- if(f.look==='bun'){E(17.5,3.2,3.3,3,f.hair);S(15,5,'#ff7aa8');S(16,6,'#ff7aa8');S(5,8,'#ff7aa8');S(6,8,'#ff7aa8');S(5,9,'#ff7aa8')}
- if(f.look==='glasses'){[[6,10],[13,17]].forEach(([a,b])=>{for(let x=a;x<=a+4;x++){S(x,11,INK);S(x,15,INK)}for(let y=11;y<=15;y++){S(a,y,INK);S(a+4,y,INK)}R(a+1,12,3,3,'#eef5ff')});S(11,12,INK);S(12,12,INK);R(8,13,1,2,INK);R(15,13,1,2,INK)}
- if(f.look==='cap'){E(12,11.4,9.5,9.1,(x,y)=>{if(y<=7)S(x,y,x>=8&&x<=15&&y>=3?'#ffffff':'#7aa6ee')});R(3,8,17,1,'#4f7fd0');S(11,5,'#7aa6ee');S(12,5,'#7aa6ee')}
- if(f.look==='beanie'){E(12,11.4,9.7,9.3,(x,y)=>{if(y<=7)S(x,y,y===7?(x%2?'#e98a6a':'#f6b39a'):'#f39a7a')});E(12,1.6,2.4,1.9,'#ffffff')}
-},INK)}
+/* Illustrated avatars use a shared outline and individual accessories. */
+function ava(f){
+ const cat=f.look==='cat', h=f.hair, outline='#403153';
+ const eyes=f.eyes==='happy'?'<path d="M29 49q5-8 10 0m18 0q5-8 10 0" fill="none"/>':'<g fill="#403153"><ellipse cx="34" cy="47" rx="3" ry="5"/><ellipse cx="62" cy="47" rx="3" ry="5"/><path d="M33 44h1m27 0h1" stroke="white"/></g>';
+ let accessory='';
+ if(f.look==='headphones')accessory='<path d="M16 48V37a32 32 0 0 1 64 0v11" fill="none" stroke="#fff4eb" stroke-width="8"/><path d="M16 48V37a32 32 0 0 1 64 0v11" fill="none" stroke="#716b9d" stroke-width="3"/><rect x="10" y="39" width="13" height="25" rx="5" fill="#aaa7d9"/><rect x="13" y="42" width="5" height="19" rx="2" fill="#fff5ed"/><rect x="74" y="39" width="12" height="25" rx="5" fill="#aaa7d9"/>';
+ if(f.look==='bun')accessory=`<circle cx="66" cy="14" r="12" fill="${h}"/><path d="M59 10q7-5 10 5" fill="none" stroke="#e8a185"/><path d="m60 24 9-3 7 7-9 4z" fill="#f797b9"/><path d="m22 32 8-3 3 7-8 3z" fill="#f797b9"/>`;
+ if(f.look==='glasses')accessory='<g fill="#eff7ff" fill-opacity=".65"><rect x="24" y="39" width="20" height="17" rx="4"/><rect x="52" y="39" width="20" height="17" rx="4"/></g><path d="M44 45h8m-33-3h5m48 0h5"/>';
+ if(f.look==='cap')accessory='<path d="M19 31Q21 6 50 8q26 2 29 24z" fill="#fffdf7"/><path d="M42 10q-7 8-6 20m18-18q7 8 7 18" fill="none" stroke="#8ca4df"/><path d="M16 32q34-10 66 0l-3 7q-34-7-61 1z" fill="#a7bfec"/><path d="m48 17-3 7h7" fill="none" stroke="#8199d3"/>';
+ if(f.look==='beanie')accessory='<path d="M19 29q0-24 30-24t29 24" fill="#eea48b"/><rect x="17" y="25" width="63" height="12" rx="4" fill="#f6bba7"/><path d="M25 28v6m9-6v6m9-6v6m9-6v6m9-6v6m9-6v6" stroke="#c98076"/><circle cx="48" cy="6" r="7" fill="#fff5e9"/>';
+ return `<svg class="portrait" viewBox="0 0 96 90" aria-hidden="true"><g stroke="${outline}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M23 86q0-20 25-20t25 20" fill="${f.shirt}"/><path d="m39 68 9 9 9-9" fill="#fff9ed"/>${cat?`<path d="M19 40 22 13 40 27q9-4 18 0l17-15 3 29" fill="#fff3df"/><path d="m25 22 2 13 8-5m27 0 9-10-1 14" fill="#eda0b1"/>`:`<path d="M17 59V36Q16 9 48 10q32 0 31 29v24l-12 8H28z" fill="${h}"/>`}<ellipse cx="48" cy="48" rx="29" ry="26" fill="${cat?'#fff5e7':'#ffe2cc'}"/>${cat?`<path d="M57 25q17 3 19 16l-16-3z" fill="${h}" stroke="none"/>`:`<path d="M20 38q1-26 29-24 29 0 28 28l-10-7-4-10-5 13-10-11-4 12-11-9-6 13z" fill="${h}"/><path d="M29 23q8-8 17-7m13 3 6 6" fill="none" stroke="${mix(h,'#ffffff',.35)}" stroke-width="3"/>`}${eyes}<g fill="#f4a1b2" stroke="none"><ellipse cx="26" cy="56" rx="6" ry="3"/><ellipse cx="70" cy="56" rx="6" ry="3"/></g>${cat?'<path d="m44 54 4 3 4-3m-4 3q-4 7-8 2m8-2q4 7 8 2M14 52l10 2m-11 6 11-1m48-5 10-2m-10 7 11 1" fill="none"/>':'<path d="M42 57q6 12 12 0z" fill="#cc6c83"/><path d="M45 62h6" stroke="#f7b8ba"/>'}${accessory}<path d="M27 82h8m26 0h8" stroke="#fff6ef"/></g></svg>`;
+}
 
 /* ---- pixel photo placeholders (48x30) ---- */
 const rnd=s=>()=>(s=(s*9301+49297)%233280)/233280;
@@ -345,17 +339,13 @@ const pic=(f,i)=>{const m=f.moments[i];return m[3]?`<img src="${esc(m[3])}" alt=
 
 /* ---- banner art ---- */
 const CF='#f1eefd',cloud=(w,h)=>spr(w,h,(S,E,R)=>{E(w*.25,h*.7,w*.22,h*.32,CF);E(w*.5,h*.52,w*.22,h*.46,CF);E(w*.76,h*.7,w*.2,h*.3,CF);R(Math.round(w*.08),Math.round(h*.78),Math.round(w*.84),h,CF)},'#b9b3e6');
-const pc=spr(34,28,(S,E,R)=>{R(1,9,3,18,'#f7a9c6');R(1,9,3,1,'#fcd0e0');R(4,12,3,15,'#a6e4ca');R(7,8,3,19,'#cfbaf3');
- R(10,1,21,17,'#f2e8d4');R(28,2,2,15,'#dccfb3');R(12,3,15,11,K);R(13,4,13,9,'#8fcaf2');R(13,4,13,1,'#b6dcf7');
- R(15,7,9,5,'#fff7ec');S(15,6,'#fff7ec');S(16,6,'#fff7ec');S(22,6,'#f4b066');S(23,6,'#f4b066');R(21,7,3,2,'#f4b066');S(17,9,K);S(21,9,K);S(19,10,'#ef7aa4');
- R(23,15,4,1,'#ef7aa4');R(15,18,9,2,'#dccfb3');R(12,20,16,4,'#f2e8d4');R(12,23,16,1,'#dccfb3');R(14,21,6,1,'#c9bfa5');
- R(27,0,6,6,'#f7a9c6');S(28,2,'#fff');S(30,2,'#fff');R(28,3,3,1,'#fff');S(29,4,'#fff');R(0,26,34,2,'_')},K);
-const cup=spr(18,22,(S,E,R)=>{E(9,4,4,2.8,'#fff');E(6,6,2.4,2,'#fff');R(3,10,10,9,'#fff');R(3,10,10,1,'#f3eefb');R(13,11,3,1,'#fff');R(15,12,1,4,'#fff');R(13,16,3,1,'#fff');S(6,13,'#ef7aa4');S(8,13,'#ef7aa4');R(6,14,3,1,'#ef7aa4');S(7,15,'#ef7aa4');R(1,19,15,2,'#fff')},K);
-const cam=spr(32,24,(S,E,R)=>{R(6,3,8,4,'#f7a9c6');R(23,3,4,3,'#ffd166');R(1,6,30,16,'#f7a9c6');R(1,6,30,2,'#fcd3e2');R(1,20,30,2,'#e889ad');R(3,9,5,3,'#fff');R(25,9,3,2,'#fff');
- E(16,14.5,7,7,K);E(16,14.5,6,6,'#dcd8f2');E(16,14.5,4.6,4.6,'#6a6fa8');E(16,14.5,3,3,'#3b3f78');R(13,11,2,2,'#cfe6ff');S(15,12,'#cfe6ff')},K);
 const star=spr(13,13,(S,E,R)=>{R(6,0,1,13,'#ffc94d');R(0,5,13,2,'#ffc94d');R(2,4,9,4,'#ffc94d');R(4,2,5,8,'#ffc94d');R(5,1,3,10,'#ffc94d');R(1,10,3,2,'#ffc94d');R(9,10,3,2,'#ffc94d');R(5,3,2,2,'#fff1b8')},K);
 const burst=`<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="0" y="0" width="1" height="1" fill="#f4a04a"/><rect x="1" y="1" width="1" height="1" fill="#f4a04a"/><rect x="2" y="2" width="1" height="1" fill="#f4a04a"/><rect x="6" y="0" width="1" height="3" fill="#ffc94d"/><rect x="0" y="7" width="3" height="1" fill="#ffc94d"/><rect x="10" y="2" width="1" height="1" fill="#f4a04a"/><rect x="9" y="3" width="1" height="1" fill="#f4a04a"/><rect x="1" y="10" width="2" height="1" fill="#f4a04a"/></svg>`;
 const nightPol=`<svg viewBox="0 0 40 30" preserveAspectRatio="xMidYMid slice"><rect width="40" height="30" fill="#2a2f6e"/><rect y="20" width="40" height="10" fill="#1d2150"/>${[[5,5],[12,10],[30,6],[22,14],[8,18],[34,16]].map(([x,y])=>`<rect x="${x}" y="${y}" width="1" height="1" fill="#fff6c2"/>`).join('')}<rect x="17" y="4" width="5" height="1" fill="#ffd166"/><rect x="19" y="2" width="1" height="5" fill="#ffd166"/><rect x="18" y="3" width="3" height="3" fill="#ffd166"/><rect x="26" y="20" width="3" height="1" fill="#ffd166"/><rect x="27" y="19" width="1" height="3" fill="#ffd166"/></svg>`;
+const art=(v,body)=>`<svg viewBox="${v}" aria-hidden="true" style="shape-rendering:geometricPrecision"><g stroke="#504269" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">${body}</g></svg>`;
+const pc=art('0 0 150 120','<path d="M3 79h13v39H3z" fill="#c8b4ee"/><path d="M16 77h12v41H16z" fill="#f8b8d0"/><path d="M28 83h11v35H28z" fill="#ffdf91"/><path d="M34 19 43 12h86v78H34z" fill="#d9c1bd"/><rect x="43" y="9" width="87" height="78" rx="6" fill="#fff0d8"/><path d="M48 14h77v67H48z" fill="#f6ddcc" stroke="#d7b7b5"/><rect x="53" y="22" width="66" height="49" rx="3" fill="#8da9d7"/><path d="M57 26h58v41H57z" fill="#bdd5ed"/><path d="M69 48 70 33 81 40q8-4 16 0l10-8 1 17q5 16-20 16T69 48" fill="#fff6e8"/><path d="m98 39 9-7 1 17-10-2" fill="#eeb57d"/><path d="M78 49h2m17 0h2m-12 5 3 2 3-2" fill="none"/><path d="M74 54h5m19 0h5" stroke="#ed9bb6"/><path d="M72 88v8h37v-8M49 98h70l21 17H34z" fill="#fff0da"/><path d="M51 102h64l9 7H44z" fill="#d6c9dc"/><path d="M54 104h60m-48 0v3m12-3v3m12-3v3m12-3v3" stroke="#8b779e"/><path d="M34 115h106v4H34z" fill="#e9c9c6"/><path d="m115 11 22-4 5 27-22 4z" fill="#ffc8dc"/><path d="M124 19q-5-7-7 0t11 9q7-14 2-14-4-2-6 5" fill="#ee82ad" stroke-width="1"/>');
+const cup=art('0 0 55 90','<path d="M24 35q-15-5-5-14-1-12 11-10 14-3 13 8 4 10-9 13l-9 9z" fill="#fffdf5"/><path d="M38 48h10q9 0 3 17-2 6-13 5" fill="#f6d7e9"/><path d="M39 53h6q5 0 1 10l-7 2" fill="#fff9ef"/><path d="M7 45h33l-3 31q-12 8-26 0z" fill="#fff5ec"/><path d="M7 45q17-4 33 0v4H7z" fill="#b8b9ef"/><path d="M23 58q-9-11-10 0 0 7 11 12 12-9 10-14-4-6-11 2" fill="#f495b6" stroke="#da7aa0"/><path d="M3 80h40l-4 4H8z" fill="#f1d2e3"/>');
+const cam=art('0 0 120 86','<path d="M15 25q-11 12-12 43l9 3 7-25" fill="none" stroke="#b16d9c" stroke-width="4"/><path d="M22 18h24v12H22zM80 16h19v15H80z" fill="#fff5e4"/><path d="M30 17h12v4H30z" fill="#9d8fb2"/><path d="M15 29h95v47H15z" fill="#f4b3ce"/><path d="M15 29h95v13H15z" fill="#fff1e3"/><path d="M98 31h12v43H98z" fill="#da8eaf"/><path d="M21 34h18v8H21z" fill="#b8c5e6"/><path d="M88 34h7v5h-7z" fill="#958cb9"/><circle cx="63" cy="55" r="25" fill="#fff0e6"/><circle cx="63" cy="55" r="20" fill="#8e83b1"/><circle cx="63" cy="55" r="15" fill="#493f68"/><path d="M53 48q6-9 13-5" fill="none" stroke="#ddd9ef" stroke-width="4"/><path d="M21 70h15" stroke="#ffd9e8"/>');
 $('#cla').innerHTML=cloud(40,16);$('#clb').innerHTML=cloud(30,12);$('#clc').innerHTML=cloud(40,16);$('#cld').innerHTML=cloud(28,12);
 $('#decoL').innerHTML=`<span class="pc">${pc}</span><span class="cup">${cup}</span>`;
 $('#decoR').innerHTML=`<span class="bstar">${star}</span><span class="cam">${cam}</span><span class="pola a">${scene(F[0],'dusk',2)}</span><span class="pola b">${nightPol}</span>`;
@@ -369,8 +359,7 @@ const dashes=`<svg viewBox="0 0 8 8"><rect x="0" y="5" width="2" height="1" fill
 const DECO={headphones:`<span style="right:8%;top:2%;width:18%">${dashes}</span>`,bun:`<span style="left:4%;top:12%;width:13%">${heartS('#f07ea6')}</span><span style="right:4%;top:6%;width:13%">${heartS('#f07ea6')}</span>`,
  cat:`<span style="left:6%;top:16%;width:12%">${sparkS('#ffc94d')}</span><span style="right:7%;top:30%;width:10%">${sparkS('#ffc94d')}</span>`,glasses:`<span style="right:8%;top:2%;width:18%">${dashes}</span>`,
  cap:`<span style="right:3%;top:-2%;width:17%">${star}</span>`,beanie:`<span style="right:5%;top:8%;width:12%">${sparkS('#bfe3ff')}</span><span style="left:7%;top:22%;width:9%">${sparkS('#ffffff')}</span>`};
-function folder(f){return `<span class="f"><span class="bk">${spr(40,32,(S,E,R)=>{R(1,1,14,4,f.fd);R(1,4,38,27,f.fd)},K)}</span><span class="av">${ava(f)}</span>
- <span class="fr">${spr(40,14,(S,E,R)=>{R(1,1,38,12,f.fc);R(1,1,38,1,mix(f.fc,'#ffffff',.5));R(1,11,38,2,f.fd)},K)}</span><span class="dc">${DECO[f.look]||''}</span><span class="nm">${esc(f.name)}</span></span>`}
+function folder(f){return `<span class="f"><svg class="folder-art" viewBox="0 0 180 144" aria-hidden="true"><path d="M7 128V28l13-16h45l16 16h79l12 12v88z" fill="${f.fl}" stroke="#4b3d68" stroke-width="2.5"/><path d="M10 128V39h155l8 10v79z" fill="${f.fc}" stroke="#4b3d68" stroke-width="2.5"/><path d="M15 43h145m-145 4v76" fill="none" stroke="#fff8e9" stroke-width="3"/><path d="M16 130h151" stroke="${f.fd}" stroke-width="5"/></svg><span class="av">${ava(f)}</span><span class="dc">${DECO[f.look]||''}</span><span class="nm">${esc(f.name)}</span></span>`}
 
 /* ---- views ---- */
 const RAIL=[['home','首頁','home'],['calendar','2026 年表','cal'],['photos','全部照片','img'],['guestbook','留言板','chat'],['setup','設定與說明','gear']];
@@ -408,10 +397,10 @@ function vSetup(){return `<div class="hd"><h2>${ico('gear')}設定與說明</h2>
  <div><h2 style="font-size:20px">怎麼換成你們的內容</h2><ol><li>打開 <code>index.html</code>，找到最上面「編輯這裡」的 <code>const F=[...]</code>。</li><li>改名字、資料夾顏色、頭像造型、歌名和每一則日誌文字。</li><li>把照片放進 <code>photos/</code>，在每則日誌補上第四欄，例如 <code>'photos/aki-01.jpg'</code>。</li><li>想播真正的歌：把 mp3 放進 <code>music/</code>，填進 <code>audio</code>。沒填就播 8-bit 主題曲。</li></ol></div>
  <p class="note">喜歡的愛心、留言和音量只存在你自己的瀏覽器裡。</p></div>`}
 /* binder rings follow the height of whatever they are clipped to */
-let ringEl=null;const ringRO=new ResizeObserver(()=>{if(!ringEl)return;const r=ringEl.querySelector('.rings'),n=Math.max(3,Math.floor((ringEl.clientHeight-30)/52));if(r&&r.children.length!==n)r.innerHTML='<span></span>'.repeat(n)});
+let ringEl=null;const ringRO=new ResizeObserver(()=>{if(!ringEl)return;const r=ringEl.querySelector('.rings'),n=Math.min(9,Math.max(4,Math.floor((ringEl.clientHeight-30)/70)));if(r&&r.children.length!==n)r.innerHTML='<span></span>'.repeat(n)});
 function rings(el){if(ringEl)ringRO.unobserve(ringEl);ringEl=el;const d=document.createElement('div');d.className='rings';d.setAttribute('aria-hidden','true');el.appendChild(d);ringRO.observe(el)}
 function render(){const i=fBy(view),v=$('#view');v.innerHTML=i>=0?vFriend(F[i]):view==='calendar'?vCal():view==='photos'?vPhotos():view==='guestbook'?vGb():view==='setup'?vSetup():vHome();
- v.classList.toggle('jv',i>=0);rings(i>=0?$('#panel'):v);rail()}
+ v.classList.toggle('jv',i>=0);document.querySelector('.app').classList.toggle('journal-open',i>=0);rings(i>=0?$('#panel'):v);rail()}
 function route(){const h=location.hash.slice(1),nv=(fBy(h)>=0||RAIL.some(r=>r[0]===h))?h:'home';
  if(pendingTab){tab=pendingTab;pendingTab=null}else if(nv!==view)tab='diary';
  view=nv;render();const i=fBy(view);if(i>=0&&i!==track){const p=playing;load(i);if(p)start()}}
