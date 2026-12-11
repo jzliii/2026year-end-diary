@@ -24,7 +24,7 @@
    if(Date.now()>photosValidUntil){const paths=(snapshot.friends||window.DIARY_FRIENDS).flatMap(f=>f.photoPaths||[]);if(paths.length){
     const response=await fetch(config.url+'/functions/v1/diary-photos',{method:'POST',headers:{apikey:config.publicKey,'Content-Type':'application/json','x-diary-session':token},body:JSON.stringify({paths}),signal:AbortSignal.timeout(12000)});
     if(!response.ok)throw new Error('照片暫時無法載入，請稍後重新整理。');
-    const links=await response.json();if(session?.token===token){photoUrls=Object.fromEntries(links.filter(x=>x.url).map(x=>[x.path,x.url]));photosValidUntil=Date.now()+240000;}
+    const links=await response.json();if((session?.token||'')===token){photoUrls=Object.fromEntries(links.filter(x=>x.url).map(x=>[x.path,x.url]));photosValidUntil=Date.now()+240000;}
    }}return snapshot;
   },
   photoUrl:path=>photoUrls[path]||'', 

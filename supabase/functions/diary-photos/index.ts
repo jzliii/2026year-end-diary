@@ -7,7 +7,7 @@ Deno.serve(async req=>{
  try{
   const url=Deno.env.get('SUPABASE_URL')!,anon=Deno.env.get('SUPABASE_ANON_KEY')!,secret=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
   const token=req.headers.get('x-diary-session')||'';
-  if(!/^[a-f0-9]{64}$/.test(token))return reply({error:'unauthorized'},401);
+  if(req.method==='PUT'&&!/^[a-f0-9]{64}$/.test(token))return reply({error:'unauthorized'},401);
   const check=await fetch(url+'/rest/v1/rpc/diary_snapshot',{method:'POST',headers:{apikey:secret,Authorization:'Bearer '+secret,'Content-Type':'application/json'},body:JSON.stringify({p_token:token})});
   if(!check.ok)return reply({error:'unauthorized'},401);
   const session=await check.json();

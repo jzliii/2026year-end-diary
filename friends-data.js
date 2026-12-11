@@ -1,8 +1,8 @@
-// Public placeholders only. Real profiles are fetched after PIN verification.
+// Display profiles are loaded from the shared diary API. No credentials here.
 window.DIARY_FRIENDS = [
   {
     "id": "slot-1",
-    "name": "朋友 1",
+    "name": "回憶載入中…",
     "loginName": "",
     "pending": true,
     "attendance": null,
@@ -19,7 +19,7 @@ window.DIARY_FRIENDS = [
   },
   {
     "id": "slot-2",
-    "name": "朋友 2",
+    "name": "回憶載入中…",
     "loginName": "",
     "pending": true,
     "attendance": null,
@@ -36,7 +36,7 @@ window.DIARY_FRIENDS = [
   },
   {
     "id": "slot-3",
-    "name": "朋友 3",
+    "name": "回憶載入中…",
     "loginName": "",
     "pending": true,
     "attendance": null,
@@ -53,7 +53,7 @@ window.DIARY_FRIENDS = [
   },
   {
     "id": "slot-4",
-    "name": "朋友 4",
+    "name": "回憶載入中…",
     "loginName": "",
     "pending": true,
     "attendance": null,
@@ -70,7 +70,7 @@ window.DIARY_FRIENDS = [
   },
   {
     "id": "slot-5",
-    "name": "朋友 5",
+    "name": "回憶載入中…",
     "loginName": "",
     "pending": true,
     "attendance": null,
@@ -87,7 +87,24 @@ window.DIARY_FRIENDS = [
   },
   {
     "id": "slot-6",
-    "name": "朋友 6",
+    "name": "回憶載入中…",
+    "loginName": "",
+    "pending": true,
+    "attendance": null,
+    "fc": "#f6d4a9",
+    "look": "plain",
+    "eyes": "happy",
+    "hair": "#65483c",
+    "shirt": "#d8edf6",
+    "song": "",
+    "audio": "",
+    "cover": 0,
+    "tune": null,
+    "moments": []
+  },
+  {
+    "id": "slot-7",
+    "name": "回憶載入中…",
     "loginName": "",
     "pending": true,
     "attendance": null,
@@ -103,29 +120,12 @@ window.DIARY_FRIENDS = [
     "moments": []
   },
   {
-    "id": "slot-7",
-    "name": "朋友 7",
+    "id": "slot-8",
+    "name": "回憶載入中…",
     "loginName": "",
     "pending": true,
     "attendance": null,
     "fc": "#f8e07c",
-    "look": "plain",
-    "eyes": "happy",
-    "hair": "#65483c",
-    "shirt": "#d8edf6",
-    "song": "",
-    "audio": "",
-    "cover": 0,
-    "tune": null,
-    "moments": []
-  },
-  {
-    "id": "slot-8",
-    "name": "朋友 8",
-    "loginName": "",
-    "pending": true,
-    "attendance": null,
-    "fc": "#f6d4a9",
     "look": "plain",
     "eyes": "happy",
     "hair": "#65483c",

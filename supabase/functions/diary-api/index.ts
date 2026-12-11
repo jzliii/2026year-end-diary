@@ -12,7 +12,7 @@ Deno.serve(async req=>{
   if(!body||Array.isArray(body)||typeof body!=='object')return reply({message:'invalid_request'},400);
   // Login verifies the hashed PIN and durable lockout. Every other RPC validates
   // an expiring session token; save also checks the session owns the diary.
-  if(action!=='diary_login'&&!/^[a-f0-9]{64}$/.test(body.p_token||''))return reply({message:'diary_unauthorized'},401);
+  if(!['diary_login','diary_snapshot'].includes(action)&&!/^[a-f0-9]{64}$/.test(body.p_token||''))return reply({message:'diary_unauthorized'},401);
   const url=Deno.env.get('SUPABASE_URL')!,key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
   const result=await fetch(url+'/rest/v1/rpc/'+action,{method:'POST',headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(body)});
   const data=await result.json();

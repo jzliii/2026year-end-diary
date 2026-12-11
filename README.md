@@ -1,11 +1,11 @@
 # 2026 友人日誌
 
-八個朋友資料夾的粉彩年末日誌。首頁在登入前顯示通用佔位；真實名單、出席標籤、照片路徑與日誌內容只在伺服器驗證後傳回。
+八個朋友資料夾的粉彩年末日誌。名單、出席標籤、照片與日誌免登入瀏覽；修改時才需要登入。
 
 ## 功能
 
 - 名字＋四位數通行碼登入，保留前導零。通行碼只以 bcrypt 雜湊儲存；不在此儲存庫。
-- 登入後可看所有朋友的回憶，只能修改自己的日期和文字。留言作者由登入身分決定。
+- 所有人可看朋友的回憶，登入後只能修改自己的日期和文字。留言作者由登入身分決定。
 - Supabase 私有資料表共用保存；15 秒更新、版本衝突檢查、儲存失敗時保留輸入。
 - 私人 Storage 照片以五分鐘有效的連結呈現，完整顯示直式照片。原圖不在 GitHub。
 - 未到場的朋友保留完整資料夾，可標記「遠端同在」。
@@ -14,9 +14,9 @@
 
 網站檔案：`index.html`、`diary.css`、`friends-data.js`、`sync-config.js`、`diary-sync.js`，不需建置。前端設定僅包含公開 publishable key。
 
-`supabase/functions/diary-api` 代理限定動作；`diary-photos` 驗證 session 後簽署照片連結或允許上傳自己的照片。兩者自行驗證 PIN 或 session，平台 JWT 驗證關閉；服務端金鑰只來自 Edge Function 環境變數，不會傳回瀏覽器。
+`supabase/functions/diary-api` 代理限定動作；`diary-photos` 僅簽署名單內已登錄的照片路徑；上傳自己的照片仍驗證 session。兩者自行驗證 PIN 或 session，平台 JWT 驗證關閉；服務端金鑰只來自 Edge Function 環境變數，不會傳回瀏覽器。
 
-`database/` 為依序部署的 SQL。私有資料表啟用 RLS，沒有公開讀寫權；資料庫 RPC 只授權 service_role。會員資料、照片與 PIN 必須由管理者另外匯入，不可放入 migration、測試或 Git。
+`database/` 為依序部署的 SQL。私有資料表啟用 RLS，沒有公開讀寫權；資料庫 RPC 只授權 service_role。公開名單可放入前端；照片與 PIN 由管理者另外匯入，PIN 不可放入 migration、測試或 Git。
 
 ## 登入限制
 
