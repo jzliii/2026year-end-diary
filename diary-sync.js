@@ -12,7 +12,7 @@
   const result=await response.json().catch(()=>({}));
   if(!response.ok){
    if(result.message==='diary_unauthorized'){remember(null);window.dispatchEvent(new Event('diary-session-expired'));throw new Error('登入已過期，請保留文字後重新登入。')}
-   const messages={diary_conflict:'這則回憶已在另一台裝置更新。請先保留你的文字，關閉後重新整理再編輯。',diary_forbidden:'只能修改自己的日誌。',invalid_date:'請輸入有效日期，例如 03.21。',diary_rate_limit:'留言太快了，請等一分鐘再試。'};
+   const messages={diary_conflict:'這則回憶已在另一台裝置更新。請先保留你的文字，關閉後重新整理再編輯。',diary_forbidden:'只能修改自己的日誌。',invalid_date:'請輸入有效月份或日期，例如 3 月、03 或 03.21。',diary_rate_limit:'留言太快了，請等一分鐘再試。'};
    throw new Error(messages[result.message]||'共用儲存未成功，請稍後重試。');
   }
   return result;
