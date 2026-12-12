@@ -291,7 +291,7 @@ function ico(n,c='ico'){const a=I[n];let r='';a.forEach((row,y)=>[...row].forEac
 /* Illustrated avatars use a shared outline and individual accessories. */
 function personalPortrait(style){
  /* Pixel chibi portraits, one per friend, drawn from the moments in their photos. */
- const P={snow:{hair:'#704d42',shirt:'#f4f7ff',cut:'bob',eyes:'happy'},ballpark:{hair:'#443334',shirt:'#fae5ef',cut:'long',eyes:'happy'},music:{hair:'#262938',shirt:'#c5d8f5',cut:'bob',eyes:'dot'},
+ const P={tabby:{hair:'#765344',shirt:'#fff1e5',cut:'long',eyes:'happy'},snow:{hair:'#704d42',shirt:'#f4f7ff',cut:'bob',eyes:'happy'},ballpark:{hair:'#443334',shirt:'#fae5ef',cut:'long',eyes:'happy'},music:{hair:'#262938',shirt:'#c5d8f5',cut:'bob',eyes:'dot'},
   rose:{hair:'#322d34',shirt:'#f9e7d3',cut:'long',eyes:'happy'},catfriend:{hair:'#3c3034',shirt:'#c6ddc3',cut:'back',eyes:'happy'},moon:{hair:'#4a3a35',shirt:'#f3d9b8',cut:'pixie',eyes:'happy'},
   mountain:{hair:'#6b4a3c',shirt:'#bfe3c8',cut:'bob',eyes:'happy'},book:{hair:'#2e2a33',shirt:'#f8e7a0',cut:'short',eyes:'dot'}}[style];
  if(!P)return '';
@@ -321,6 +321,7 @@ function personalPortrait(style){
   if(style==='catfriend'){R(8,6,4,2,INK);R(14,6,4,2,INK);R(12,6,2,1,INK);S(9,6,'#7a7f9a');S(15,6,'#7a7f9a');
    E(21.5,13,3.6,3.2,'#ffffff');E(21.5,13,3.6,3.2,(x,y)=>{if(y<=12)S(x,y,'#2b2b33')});S(18,9,'#2b2b33');S(19,9,'#2b2b33');S(24,9,'#2b2b33');S(25,9,'#2b2b33');S(19,10,'#2b2b33');S(24,10,'#2b2b33');
    S(20,12,'#cde86a');S(23,12,'#cde86a');S(21,14,'#f29bb0');S(22,14,'#f29bb0')}
+  if(style==='tabby'){E(21.5,14,3.7,4,'#b9a589');S(18,9,'#89745e');S(25,9,'#89745e');R(20,10,1,3,'#65584c');R(23,10,1,3,'#65584c');S(19,14,INK);S(24,14,INK);S(21,16,'#e4a6a4');S(22,16,'#e4a6a4');R(18,17,2,1,'#65584c');R(24,17,2,1,'#65584c');}
   if(style==='moon'){E(6,6.5,2.6,2.6,'#ffe07a');E(7.2,5.6,1.9,1.9,h);sp(S,23,4,'#ffe07a');sp(S,2,13,'#fff1b8');S(21,1,'#fff1b8')}
   if(style==='mountain'){E(13,9.5,10.4,8.8,(x,y)=>{if(y<=7)S(x,y,'#8fc4a2')});R(3,7,20,2,'#6fa585');
    for(let i=0;i<4;i++)R(13-i,2+i,1+i*2,1,i<2?'#ffffff':'#4f8f6f');S(19,3,'#ffd166');S(20,3,'#ffd166');S(19,2,'#ffd166');S(20,2,'#ffd166')}
@@ -516,7 +517,7 @@ async function refreshShared(){
  const token=sync.session?.token||'';
  try{const snapshot=await sync.snapshot();
  if((sync.session?.token||'')!==token||document.querySelector('dialog[open]')||document.activeElement?.closest('form'))return;
- if(snapshot.friends)F.splice(0,F.length,...snapshot.friends);snapshot.entries.forEach(entry=>{const friend=F.find(f=>f.id===entry.friend_id),moment=friend?.moments[entry.moment_index];if(moment){moment[0]=entry.date_label;moment[1]=entry.caption;revisions[entry.friend_id+':'+entry.moment_index]=entry.revision}});sharedComments=snapshot.comments;activeFriend=snapshot.friend_id;syncReady=true;route();ui();status.textContent='共用日誌已連線 · 自由瀏覽，登入後編輯';
+ if(snapshot.friends){snapshot.friends.forEach(f=>{f.fl=mix(f.fc,'#ffffff',.45);f.fd=mix(f.fc,'#4b4680',.18)});F.splice(0,F.length,...snapshot.friends);}snapshot.entries.forEach(entry=>{const friend=F.find(f=>f.id===entry.friend_id),moment=friend?.moments[entry.moment_index];if(moment){moment[0]=entry.date_label;moment[1]=entry.caption;revisions[entry.friend_id+':'+entry.moment_index]=entry.revision}});sharedComments=snapshot.comments;activeFriend=snapshot.friend_id;syncReady=true;route();ui();status.textContent='共用日誌已連線 · 自由瀏覽，登入後編輯';
  }catch(e){status.textContent=e.message}
 }
 load(0);route();refreshShared();if(sync.enabled){setInterval(()=>{if(!document.hidden)refreshShared()},15000);window.addEventListener('focus',refreshShared);}
