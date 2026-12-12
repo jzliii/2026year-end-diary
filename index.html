@@ -289,7 +289,27 @@ function ico(n,c='ico'){const a=I[n];let r='';a.forEach((row,y)=>[...row].forEac
  return `<svg class="${c}" viewBox="0 0 ${a[0].length} ${a.length}" fill="currentColor" aria-hidden="true">${r}</svg>`}
 
 /* Illustrated avatars use a shared outline and individual accessories. */
+function personalPortrait(style){
+ const presets={snow:['#704d42','#d8ecf8','bangs'],ballpark:['#443334','#fae5ef','long'],music:['#262938','#c5d8f5','bob'],rose:['#322d34','#f9e7d3','part'],catfriend:['#3c3034','#c6ddc3','sweep']};
+ const line='#443452',cream='#fff5e9';
+ const svg=body=>`<svg class="portrait personal-portrait" viewBox="0 0 96 90" aria-hidden="true"><g stroke="${line}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${body}</g></svg>`;
+ const sparkle='<path d="m12 26 2-6 2 6 5 2-5 2-2 6-2-6-5-2z" fill="#ffe69a"/><path d="m82 47 2-4 2 4 4 2-4 2-2 4-2-4-4-2z" fill="#ffd6e7"/>';
+ if(style==='moon')return svg(sparkle+'<path d="M63 14a30 30 0 1 0 18 49Q47 70 43 40q-1-17 20-26z" fill="#ffe7a8"/><path d="M34 55q5 5 10 0" fill="none"/><path d="M26 46v2m19-2v2"/><path d="M43 77q-8-9 0-13 5-2 8 3 5-7 10-2 5 6-10 14z" fill="#efadc5"/>');
+ if(style==='mountain')return svg(sparkle+'<circle cx="67" cy="24" r="12" fill="#ffe6a1"/><path d="m9 76 28-53 19 35 12-17 20 35z" fill="#9cc9ba"/><path d="m25 46 12-23 12 23-9-4-5 7-4-7z" fill="#fffaf0"/><path d="m21 76 8-18 8 18m34 0 7-14 7 14" fill="#518d83"/><path d="M43 78q17-12 13-20" fill="none" stroke="#fff2d4" stroke-width="4"/>');
+ if(style==='book')return svg(sparkle+'<path d="M17 29q15-8 31 0 16-8 31 0v47q-16-8-31 0-16-8-31 0z" fill="#c6bde5"/><path d="M21 25q13-5 27 2 14-7 27-2v46q-14-7-27 0-14-7-27 0z" fill="#fff5df"/><path d="M48 28v43m-21-34 14 2m-14 8 14 2m15-12 12-2m-12 12 12-2" fill="none"/><path d="M60 25v23l5-4 5 2V24" fill="#eca1ba"/>');
+ const c=presets[style];if(!c)return '';const [hair,shirt,cut]=c;
+ const back=cut==='bob'?'M19 58V35Q18 11 48 11t29 25v26L64 72H29z':'M17 82V36Q17 9 48 10q31 0 31 27v45l-15-5H30z';
+ const fringe={bangs:'M20 37q0-25 28-25 29 0 29 26l-8-2-4-12-3 13-9-1-3-13-5 14-8-1-3-10-5 13z',long:'M20 43Q18 12 48 12q29 0 29 31L65 30 52 20Q42 39 20 43z',bob:'M20 37Q19 12 48 12q29 0 29 29L66 30l-5 7-10-13-7 13-9-8-5 10z',part:'M20 42Q19 12 48 12q30 0 29 32L63 34 48 20 34 35z',sweep:'M20 40Q18 11 48 12q30 0 29 32L66 30 58 20Q45 40 20 40z'}[cut];
+ let extra='';
+ if(style==='snow')extra='<path d="M18 30q0-25 30-25t30 25" fill="#a9cee4"/><rect x="17" y="24" width="62" height="12" rx="4" fill="#d8edf8"/><rect x="28" y="13" width="40" height="13" rx="5" fill="#8aaecb"/><path d="m34 16 10 7m7-7 10 7" stroke="#e5f6ff"/><path d="m40 72 8 8 8-8m-8 8v8" fill="none"/>';
+ if(style==='ballpark')extra='<path d="m21 73 12 8 9-12m12 0 9 12 12-8" fill="white"/><path d="M48 77v11m-15-9v9m30-9v9" stroke="#a47d9a"/><circle cx="79" cy="68" r="10" fill="#fffaf0"/><path d="M73 61q9 6 0 14m12-14q-8 6 0 14" stroke="#d97c91" fill="none"/>';
+ if(style==='music')extra='<path d="M18 31Q20 5 49 8q25 0 29 24z" fill="#b4cbe9"/><path d="M16 32q34-8 66 0l-4 7q-30-5-59 1z" fill="#e6eefb"/><path d="m46 16 4 5-4 5" fill="none" stroke="#fffaf0"/><path d="M12 49v11m72-11v11" stroke="#8877b6" stroke-width="8"/><path d="M81 18v13m0-11 8-2v11" fill="none" stroke="#d7759f"/><circle cx="78" cy="32" r="3" fill="#d7759f"/><circle cx="86" cy="30" r="3" fill="#d7759f"/>';
+ if(style==='rose')extra='<path d="m67 31 5-9 6 8-7 7z" fill="#e8a3b7"/><path d="M15 75v-9m0 6-6-4m6 1 6-4" stroke="#79a58c"/><path d="M10 60q-4-8 5-7 8-5 9 3 3 8-9 10z" fill="#e79aaf"/><path d="M13 57q9-3 5 5" fill="none"/>';
+ if(style==='catfriend')extra='<path d="m57 85 1-18 8 5q6-3 12 0l8-5 1 18" fill="#fff6e9"/><path d="m58 71 8 2 6 12H57z" fill="#6c6977"/><path d="M67 79v2m12-2v2m-8 4h3"/><path d="m29 31 9-6" stroke="#e2baa4" stroke-width="4"/>';
+ return svg(sparkle+`<path d="${back}" fill="${hair}"/><path d="M22 88q0-22 26-22t26 22" fill="${shirt}"/><path d="m39 69 9 8 9-8" fill="${cream}"/><ellipse cx="48" cy="46" rx="27" ry="26" fill="#ffe0cd"/><path d="${fringe}" fill="${hair}"/><path d="M30 47q4-5 8 0m20 0q4-5 8 0" fill="none"/><ellipse cx="27" cy="54" rx="5" ry="3" fill="#efacb6" stroke="none"/><ellipse cx="69" cy="54" rx="5" ry="3" fill="#efacb6" stroke="none"/><path d="M42 56q6 11 12 0z" fill="#c77589"/>`+extra);
+}
 function ava(f){
+ if(f.avatarStyle){const portrait=personalPortrait(f.avatarStyle);if(portrait)return portrait;}
  if(f.pending)return '<svg class="portrait" viewBox="0 0 96 90" aria-hidden="true"><path d="M18 65q-15-1-13-15 2-13 17-13 1-18 22-19 23 0 26 21 17-3 20 12 2 15-15 15z" fill="#fffaf0" stroke="#796787" stroke-width="2"/><path d="M40 44v6m16-6v6m-13 6q5 5 10 0" stroke="#796787" stroke-width="2" fill="none"/></svg>';
  const cat=f.look==='cat', h=f.hair, outline='#403153';
  const eyes=f.eyes==='happy'?'<path d="M29 49q5-8 10 0m18 0q5-8 10 0" fill="none"/>':'<g fill="#403153"><ellipse cx="34" cy="47" rx="3" ry="5"/><ellipse cx="62" cy="47" rx="3" ry="5"/><path d="M33 44h1m27 0h1" stroke="white"/></g>';
