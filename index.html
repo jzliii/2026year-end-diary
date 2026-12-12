@@ -292,7 +292,7 @@ function ico(n,c='ico'){const a=I[n];let r='';a.forEach((row,y)=>[...row].forEac
 function personalPortrait(style){
  /* Pixel chibi portraits, one per friend, drawn from the moments in their photos. */
  const P={snow:{hair:'#704d42',shirt:'#f4f7ff',cut:'bob',eyes:'happy'},ballpark:{hair:'#443334',shirt:'#fae5ef',cut:'long',eyes:'happy'},music:{hair:'#262938',shirt:'#c5d8f5',cut:'bob',eyes:'dot'},
-  rose:{hair:'#322d34',shirt:'#f9e7d3',cut:'long',eyes:'happy'},catfriend:{hair:'#3c3034',shirt:'#c6ddc3',cut:'back',eyes:'happy'},moon:{hair:'#4a3a35',shirt:'#f3d9b8',cut:'long',eyes:'happy'},
+  rose:{hair:'#322d34',shirt:'#f9e7d3',cut:'long',eyes:'happy'},catfriend:{hair:'#3c3034',shirt:'#c6ddc3',cut:'back',eyes:'happy'},moon:{hair:'#4a3a35',shirt:'#f3d9b8',cut:'pixie',eyes:'happy'},
   mountain:{hair:'#6b4a3c',shirt:'#bfe3c8',cut:'bob',eyes:'happy'},book:{hair:'#2e2a33',shirt:'#f8e7a0',cut:'short',eyes:'dot'}}[style];
  if(!P)return '';
  const skin='#fcdcc6',sp=(S,x,y,c)=>{S(x,y,c);S(x-1,y,c);S(x+1,y,c);S(x,y-1,c);S(x,y+1,c)};
@@ -302,7 +302,7 @@ function personalPortrait(style){
   R(9,20,8,1,P.shirt);R(7,21,12,3,P.shirt);S(12,19,skin);S(13,19,skin);
   if(style==='snow'){R(10,20,6,1,'#d8ecf8');S(13,21,'#a9cee4');S(13,22,'#a9cee4')}
   E(13,12.6,8.3,7.3,skin);
-  const hl={bob:15,long:13,short:12,back:11}[P.cut];
+  const hl={bob:15,long:13,short:12,back:11,pixie:9}[P.cut];
   E(13,11.4,9.5,9.1,(x,y)=>{if(y<=7||(P.cut!=='back'&&y===8&&x%3!==1)||((x<=5||x>=20)&&y<=hl))S(x,y,h)});
   if(P.cut==='bob'){for(let y=12;y<=15;y++){S(4,y,h);S(21,y,h)}}
   if(P.cut==='back'){S(12,4,mix(h,'#000',.2));S(13,4,mix(h,'#000',.2));S(12,5,mix(h,'#000',.2))}
